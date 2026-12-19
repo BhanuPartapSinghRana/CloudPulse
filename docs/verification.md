@@ -32,6 +32,14 @@ The [hosted monitor](../.github/workflows/dependabot-watch.yml) checks [Dependab
 
 The monitor looks for a successful pip graph submission after a possible fix and checks job logs and annotations across active workflows. It checks the previous completed monitor run because the current log is still being written. A new clean graph can also reveal an unannounced rollout. A release alone cannot establish a clean result. GitHub controls when the managed graph job runs.
 
-Closing the tracker stops further checks. The monitor also stops reporting after successful verification. GitHub may [disable scheduled workflows after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The monitor posts a reminder after 52 days without a push. To resume a disabled schedule, open **Actions → Dependabot fix watch → Enable workflow**.
+If a clean graph submission arrives long after a release, the monitor requires CI results from that submission time or later. It requests new checks when necessary, so it can inspect fresh logs even if earlier logs have expired.
+
+### Automatic schedule renewal
+
+GitHub can [disable scheduled workflows after 60 days of repository inactivity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). While the tracker is open and verification is pending, the monitor checks its own workflow timestamp each hour. On activation and every 28 days it calls GitHub’s [enable endpoint](https://docs.github.com/en/rest/actions/workflows#enable-a-workflow) for the active monitor only. It reads the workflow back and checks its ID, path, active state and new timestamp. This uses the existing temporary token with Actions write access. It creates no commits and needs no stored credentials.
+
+The first renewal posts a confirmation on the tracker and exercises the CI dispatch path if checks are idle. This check cannot establish that Dependabot has shipped a fix. Later successful renewals appear in the Actions run summary and stay quiet on the tracker. A failed renewal raises an alert, leaves upstream checks running and is retried on subsequent hourly runs. Repeated renewal alerts are limited to one per calendar month.
+
+Closing the tracker or completing verification stops renewals and further checks. The monitor respects manual disablement. Renewal depends on GitHub continuing to start scheduled runs. An already disabled workflow cannot start itself.
 
 Run `python -m unittest discover -s scripts` from the repository root for the offline tests. With GitHub CLI authenticated, `python scripts/dependabot_watch.py` performs a read-only check.

@@ -23,6 +23,10 @@ BASELINE = "2026-12-19T11:10:44Z"
 GRAPH = "dynamic/dependabot/update-graph"
 CI = ".github/workflows/ci.yml"
 WATCH = ".github/workflows/dependabot-watch.yml"
+WATCH_API = f"{ROOT}/actions/workflows/dependabot-watch.yml"
+RENEW_AFTER = timedelta(days=28)
+RENEWED = "automatic-renewal-enabled"
+REQUEST_ERRORS = (RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError)
 MARK = "cloudpulse-16738"
 MAINTAINERS = {"MEMBER", "OWNER", "COLLABORATOR"}
 TOPIC = re.compile(
@@ -39,11 +43,11 @@ SUBMISSION = re.compile(r"\b2\d\d /update_jobs/\d+/create_dependency_submission\
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
-def api(endpoint, *, post=None, raw=False):
+def api(endpoint, *, post=None, raw=False, method="GET"):
     """Pass only fixed GitHub API paths to gh. Never echo log contents or auth data."""
-    args = ["gh", "api", endpoint]
+    args = ["gh", "api", endpoint, "--method", "POST" if post is not None else method]
     if post is not None:
-        args += ["--method", "POST", "--input", "-"]
+        args += ["--input", "-"]
     result = subprocess.run(
         args,
         input=json.dumps(post).encode() if post is not None else None,
@@ -164,6 +168,44 @@ def status(message):
             f.write(message + "\n\n")
 
 
+def renew_monitor(tracker, now):
+    """Refresh only this active schedule. GitHub stores the timestamp across runners."""
+    workflow = api(WATCH_API)
+    if workflow["path"] != WATCH or workflow["state"] != "active":
+        raise RuntimeError("Monitor unavailable or intentionally disabled")
+    previous = datetime.fromisoformat(workflow["updated_at"])
+    first = not tracker.known(RENEWED)
+    if not first and now - previous < RENEW_AFTER:
+        status(f"Schedule active. Next renewal due {(previous + RENEW_AFTER).date()}.")
+        return
+    if not tracker.live:
+        status("Schedule renewal due. Read-only check.")
+        return
+
+    api(f"{WATCH_API}/enable", method="PUT")
+    refreshed = api(WATCH_API)
+    updated = datetime.fromisoformat(refreshed["updated_at"])
+    if (
+        refreshed["id"] != workflow["id"]
+        or refreshed["path"] != WATCH
+        or refreshed["state"] != "active"
+        or updated <= previous
+        or abs(updated - now) > timedelta(minutes=5)
+    ):
+        raise RuntimeError("GitHub did not confirm a fresh, active monitor schedule")
+    status(
+        f"Schedule renewed at {updated.isoformat()}. Next renewal due {(updated + RENEW_AFTER).date()}."
+    )
+    if first:
+        run_id = int(os.environ["GITHUB_RUN_ID"])
+        tracker.queue(
+            RENEWED,
+            f"[Automatic schedule renewal]({WEB}/actions/runs/{run_id}) is active. "
+            "The monitor will refresh its schedule every 28 days while verification is pending.",
+        )
+        return updated.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def latest(workflow, skip_id):
     path = f"{ROOT}/actions/workflows/{int(workflow['id'])}/runs?branch=main"
     for r in pages(path, "workflow_runs"):
@@ -244,18 +286,21 @@ def ensure_ci(tracker, ci, head, cutoff):
     return True
 
 
-def check_after_fix(tracker, workflows, since, skip_id):
+def check_after_fix(tracker, workflows, since, skip_id, startup_check=None):
     if not {GRAPH, CI, WATCH} <= workflows.keys():
         raise RuntimeError("Required CloudPulse workflows missing")
     graph = latest(workflows[GRAPH], skip_id)
     ready = graph and started(graph) >= max(since, BASELINE) and graph["status"] == "completed"
-    if not since and not ready:
-        return
     result = audit(graph) if ready else None
     if not since and not (result and result.clean and result.submitted):
+        # Exercise the real CI dispatch once on activation, without simulating a fix.
+        if startup_check:
+            head = api(f"{ROOT}/commits/main")["sha"]
+            ensure_ci(tracker, latest(workflows[CI], skip_id), head, startup_check)
         return
-    # A clean new graph is also evidence of a possible silent rollout.
-    cutoff = since or started(graph)
+    # The managed graph can arrive months after a release, when the original CI
+    # logs have expired. Require fresh checks after a clean graph submission.
+    cutoff = started(graph) if result and result.clean and result.submitted else since
     head = api(f"{ROOT}/commits/main")["sha"]
     ci = latest(workflows[CI], skip_id)
     ci_current = ensure_ci(tracker, ci, head, cutoff)
@@ -329,6 +374,21 @@ def watch(live):
     if tracker.known("verified"):
         status("Verification already reported. Monitoring complete.")
         return
+    run_id = int(os.getenv("GITHUB_RUN_ID", "0"))
+    now = datetime.now(UTC)
+    startup_check = None
+    renewal_error = None
+    try:
+        startup_check = renew_monitor(tracker, now)
+    except REQUEST_ERRORS as exc:
+        # A failed refresh must not block alerts or post-fix verification.
+        renewal_error = exc
+        tracker.queue(
+            f"renewal-failed-{now:%Y-%m}",
+            f"[Schedule renewal]({WEB}/actions/runs/{run_id}) could not be confirmed. "
+            "The next hourly run will check again.",
+        )
+
     since = ""
     try:
         for event in upstream_events():
@@ -342,23 +402,13 @@ def watch(live):
             for w in pages(f"{ROOT}/actions/workflows", "workflows")
             if w["state"] == "active"
         }
-        check_after_fix(tracker, workflows, since, int(os.getenv("GITHUB_RUN_ID", "0")))
+        check_after_fix(tracker, workflows, since, run_id, startup_check)
         tracker.queue(
             "online",
             f"[Hourly cloud monitoring]({WEB}/actions/workflows/dependabot-watch.yml) "
             "is active. Updates and post-fix verification results will appear here.",
         )
-        last_push = datetime.fromisoformat(api(ROOT)["pushed_at"])
-        if not tracker.known("verified") and datetime.now(UTC) - last_push >= timedelta(days=52):
-            tracker.queue(
-                f"inactivity-{last_push.date()}",
-                "This public repository is approaching "
-                "[GitHub's 60-day inactivity limit](https://docs.github.com/en/actions/reference/"
-                "workflows-and-actions/events-that-trigger-workflows#schedule) for scheduled workflows. "
-                f"Check [monitor status]({WEB}/actions/workflows/dependabot-watch.yml).",
-            )
-    except (RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError):
-        run_id = int(os.getenv("GITHUB_RUN_ID", "0"))
+    except REQUEST_ERRORS:
         tracker.queue(
             "inspection-failed",
             f"[Monitor run]({WEB}/actions/runs/{run_id}) could not complete all checks. "
@@ -367,6 +417,8 @@ def watch(live):
         raise
     finally:
         tracker.send()
+    if renewal_error:
+        raise renewal_error
     status(
         "Monitor check complete. See the [CloudPulse tracker](" + WEB + "/issues/1) for changes."
     )
@@ -379,6 +431,7 @@ if __name__ == "__main__":
     if args.live and (
         os.getenv("GITHUB_REPOSITORY") != REPO
         or os.getenv("GITHUB_REF") != "refs/heads/main"
+        or os.getenv("GITHUB_WORKFLOW_REF") != f"{REPO}/{WATCH}@refs/heads/main"
         or os.getenv("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"}
     ):
         parser.error("Live updates require the hosted main-branch monitor.")

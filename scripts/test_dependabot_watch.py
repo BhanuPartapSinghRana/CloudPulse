@@ -1,6 +1,7 @@
 """Deterministic tests for the hosted monitor. No external requests."""
 
 import unittest
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import dependabot_watch as watch
@@ -22,10 +23,13 @@ RUN = dict(
 )
 OK = watch.Audit(1, 0, 0, True)
 WORKFLOWS = {p: dict(id=i, path=p) for i, p in enumerate((watch.GRAPH, watch.CI, watch.WATCH), 1)}
+MONITOR = dict(id=3, path=watch.WATCH, state="active", updated_at=OLD)
+OPEN = dict(state="open", user=dict(login=watch.OWNER))
 
 
 class MonitorTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(watch, "status"))
         self.api = self.enterContext(patch.object(watch, "api"))
         self.api.return_value = []
         self.tracker = watch.Tracker(live=True)
@@ -82,6 +86,110 @@ class MonitorTests(unittest.TestCase):
         watch.ensure_ci(tracker, None, HEAD, FIX)
         tracker.send()
         self.api.assert_not_called()
+
+    @patch.dict(watch.os.environ, GITHUB_RUN_ID="123")
+    def test_activation_checks_schedule_and_dispatches_once_without_claiming_fix(self):
+        self.api.side_effect = [MONITOR, None, dict(MONITOR, updated_at=NOW), {"sha": HEAD}, None]
+        probe = watch.renew_monitor(self.tracker, datetime.fromisoformat(NOW))
+        self.assertEqual(probe, NOW)
+        with patch.object(watch, "latest", side_effect=[None, dict(RUN, run_started_at=OLD)]):
+            watch.check_after_fix(self.tracker, WORKFLOWS, "", 123, probe)
+        self.assertEqual(self.api.call_args_list[1].args, (watch.WATCH_API + "/enable",))
+        self.assertEqual(self.api.call_args_list[1].kwargs, {"method": "PUT"})
+        self.assertEqual(
+            self.api.call_args.args, (watch.ROOT + "/actions/workflows/ci.yml/dispatches",)
+        )
+        self.assertEqual(self.api.call_args.kwargs, {"post": {"ref": "main"}})
+        self.assertFalse(self.tracker.known("verified"))
+        self.assertTrue(self.tracker.known(watch.RENEWED))
+        self.assertEqual(len(self.tracker.messages), 2)
+
+    def test_no_pushes_for_180_days(self):
+        start = datetime.fromisoformat(NOW)
+        schedule = dict(MONITOR, updated_at=NOW)
+        renewals = []
+
+        def github(endpoint, **kwargs):
+            if endpoint == watch.WATCH_API:
+                return dict(schedule)
+            self.assertEqual(endpoint, watch.WATCH_API + "/enable")
+            self.assertEqual(kwargs, {"method": "PUT"})
+            renewals.append(day)
+            schedule["updated_at"] = now.isoformat()
+
+        self.api.side_effect = github
+        self.tracker.seen.add(watch.key_for(watch.RENEWED))
+        for day in range(181):
+            now = start + timedelta(days=day)
+            self.assertIsNone(watch.renew_monitor(self.tracker, now))
+            self.assertLess(
+                now - datetime.fromisoformat(schedule["updated_at"]), timedelta(days=60)
+            )
+        self.assertEqual(renewals, [28, 56, 84, 112, 140, 168])
+        self.assertFalse(self.tracker.messages)
+
+    def test_disabled_or_different_workflow_and_dry_run_never_write(self):
+        for change in (dict(state="disabled_manually"), dict(path=watch.CI)):
+            self.api.reset_mock()
+            self.api.return_value = dict(MONITOR, **change)
+            with self.assertRaises(RuntimeError):
+                watch.renew_monitor(self.tracker, datetime.fromisoformat(NOW))
+            self.api.assert_called_once_with(watch.WATCH_API)
+        self.tracker.live = False
+        self.api.reset_mock()
+        self.api.return_value = MONITOR
+        watch.renew_monitor(self.tracker, datetime.fromisoformat(NOW))
+        self.api.assert_called_once_with(watch.WATCH_API)
+
+    @patch.dict(watch.os.environ, GITHUB_RUN_ID="123")
+    def test_verify_readback_and_retry_after_transient_failure(self):
+        now = datetime.fromisoformat(NOW)
+        for invalid in [
+            MONITOR,
+            dict(MONITOR, updated_at=NOW, state="disabled_manually"),
+            dict(MONITOR, id=12, updated_at=NOW),
+            dict(MONITOR, updated_at=FIX),
+        ]:
+            self.api.side_effect = [MONITOR, None, invalid]
+            with self.assertRaises(RuntimeError):
+                watch.renew_monitor(self.tracker, now)
+            self.assertFalse(self.tracker.known(watch.RENEWED))
+        self.api.side_effect = [
+            MONITOR,
+            RuntimeError("unavailable"),
+            MONITOR,
+            None,
+            dict(MONITOR, updated_at=NOW),
+        ]
+        with self.assertRaises(RuntimeError):
+            watch.renew_monitor(self.tracker, now - timedelta(hours=1))
+        self.assertEqual(watch.renew_monitor(self.tracker, now), NOW)
+
+    def test_renewal_failure_still_delivers_real_alerts(self):
+        self.api.side_effect = [OPEN, [], RuntimeError("unavailable"), {"workflows": []}, None]
+        event = watch.Event("reply", "Maintainer update", watch.ISSUE_URL, NOW)
+        with (
+            patch.object(watch, "upstream_events", return_value=[event]),
+            patch.object(watch, "check_after_fix") as verify,
+            self.assertRaises(RuntimeError),
+        ):
+            watch.watch(True)
+        verify.assert_called_once()
+        self.assertEqual(self.api.call_args.args, (watch.TRACKER + "/comments",))
+        body = self.api.call_args.kwargs["post"]["body"]
+        self.assertIn("Maintainer update", body)
+        self.assertIn("Schedule renewal", body)
+        self.assertNotIn("unavailable", body)
+
+    def test_closed_or_verified_tracker_stops_renewal(self):
+        self.api.return_value = dict(OPEN, state="closed")
+        watch.watch(True)
+        self.api.assert_called_once_with(watch.TRACKER)
+        self.api.reset_mock()
+        marker = f"<!-- {watch.MARK}:{watch.key_for('verified')} -->"
+        self.api.side_effect = [OPEN, [dict(user=dict(login="github-actions[bot]"), body=marker)]]
+        watch.watch(True)
+        self.assertEqual(self.api.call_count, 2)
 
     def test_graph_and_self_selection(self):
         self.api.return_value = {
@@ -148,6 +256,16 @@ class MonitorTests(unittest.TestCase):
         self.simulate(results=[OK, watch.Audit(5, 0, 0, False), OK])
         self.assertTrue(self.tracker.known("verified"))
         self.assertIn("7 jobs across 3 workflows", self.tracker.messages[-1])
+
+    def test_delayed_graph_uses_fresh_ci_even_after_a_long_wait(self):
+        delayed = dict(RUN, run_started_at="2027-05-20T10:00:00Z")
+        for _ in range(2):
+            self.simulate(graph=delayed, ci=RUN)
+        posts = [c for c in self.api.call_args_list if "post" in c.kwargs]
+        self.assertEqual(len(posts), 1)
+        self.assertFalse(self.tracker.known("verified"))
+        self.simulate(graph=delayed, ci=delayed, monitor=delayed)
+        self.assertTrue(self.tracker.known("verified"))
 
     def test_clean_graph_without_announcement(self):
         self.simulate(since="")
