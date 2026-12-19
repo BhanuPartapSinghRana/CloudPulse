@@ -20,7 +20,7 @@
 
 | Topic | Jump to |
 |---|---|
-| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) |
+| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) · [Contributing](#contributing) |
 | **Screenshots** | [Overview](#dashboard-overview) · [Cost analytics](#cost-analytics) · [Resource inventory](#resource-inventory) · [Optimization](#optimization) |
 | **Getting started** | [Quick start](#quick-start) · [What to try](#what-to-try) · [Native development without Docker](#native-development-without-docker) |
 | **Design** | [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack) · [Project Structure](#project-structure) |
@@ -346,5 +346,26 @@ This proposed roadmap prioritizes billing accuracy and team budgets. No release 
 | **Exploring** | Forecast comparisons | Test the [current forecast](docs/schema.md#collection-and-calculations) and a model that accounts for weekday patterns against past monthly bills. |
 
 See [Key Features](#key-features) for current capabilities and [verification results](docs/verification.md#reproduction-and-limitations) for test coverage and limitations.
+
+## Contributing
+
+Documentation fixes, regression tests and feature proposals are welcome. You can develop and test CloudPulse without AWS or Azure credentials.
+
+**Report a bug or suggest a feature**
+
+Search [GitHub Issues](https://github.com/BhanuPartapSinghRana/CloudPulse/issues) for related work before opening a new issue.
+
+- For a **bug report**, include the commit or version, whether you used demo or live mode, steps to reproduce and the expected and actual results.
+- For a **feature request**, describe the problem, who it affects and how the proposed change would help.
+
+**Submit a pull request**
+
+1. **Create a branch** from the latest `main` with a descriptive name such as `fix/forecast-coverage`. Use the [Docker demo](#quick-start) or [native setup](#native-development-without-docker).
+2. **Keep the change focused.** Update the docs and tests for any behavior you change. Follow the [provider tests](backend/tests/test_providers.py) to mock cloud responses. For billing changes, test both expected totals and missing data.
+3. **Run the relevant [local checks](#tests-and-delivery-pipeline).** If you changed the Compose stack, run `python scripts/smoke.py` against the running demo. Review `git diff --staged` before committing.
+4. **Push your branch** and [open a pull request](https://github.com/BhanuPartapSinghRana/CloudPulse/compare) against `main`. Explain the change, link related issues and list your test results. Include demo screenshots for UI changes. Check the [GitHub Actions results](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml) after pushing.
+
+> [!IMPORTANT]
+> Keep monitoring read-only and recommendations advisory. Use synthetic data in tests and screenshots. Never share credentials, `.env` files, Terraform state or customer data in commits, issues or pull requests. Get approval before testing against live accounts or provisioning resources.
 
 [↑ Back to contents](#table-of-contents)
