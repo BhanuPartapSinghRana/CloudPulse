@@ -31,6 +31,10 @@ patterns = (
     "ops/**/*.yaml",
     "ops/*.sql",
     "docs/*.md",
+    "docs/screenshots/overview.png",
+    "docs/screenshots/cost-analytics.png",
+    "docs/screenshots/resources.png",
+    "docs/screenshots/optimization.png",
     "scripts/*.py",
 )
 files = sorted({p for pattern in patterns for p in root.glob(pattern) if p.is_file()})

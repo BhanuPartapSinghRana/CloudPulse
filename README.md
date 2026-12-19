@@ -1,12 +1,47 @@
 # CloudPulse
 
+[![CloudPulse checks on main](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml?query=branch%3Amain)
+
 **A read-only AWS and Microsoft Azure monitoring and FinOps console.** CloudPulse combines inventory, resource utilization, billing, budgets and evidence-based optimization reviews in a single workspace.
 
-[Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+[Quick start](#quick-start) · [Dashboard](#dashboard) · [Architecture](docs/architecture.md) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
 
-> The default demo runs entirely on synthetic data. It needs no provider credentials and makes no cloud or SMTP requests. Recommendations are advisory. No monitoring code applies changes to cloud infrastructure. The separate Terraform examples are disabled by default.
+## Dashboard
+
+The overview shows 30 days of AWS and Azure spending alongside resource health and optimization findings. All screenshots use **synthetic demo data**. Savings estimates represent a 30-day upper bound.
+
+![CloudPulse in dark mode showing daily AWS and Azure costs, spending by service, CPU usage and optimization findings](docs/screenshots/overview.png)
+
+<details>
+<summary><strong>Cost analytics</strong> · Compare weekly spending and check the month-end forecast</summary>
+
+The 90-day view groups charges by week and breaks down totals by month. The budget panel tracks the current month across both providers.
+
+![Light-mode cost analytics with weekly AWS and Azure trends, service shares, monthly totals and a forecast above the demo budget](docs/screenshots/cost-analytics.png)
+
+</details>
+
+<details>
+<summary><strong>Resource inventory</strong> · Investigate high CPU usage across clouds</summary>
+
+Filter by `api-gateway` and sort by CPU usage to see which AWS and Azure instances need attention. Each row also shows the region, health, memory usage and cost for the selected period.
+
+![CloudPulse inventory filtered to api-gateway, with an EC2 instance and an Azure virtual machine above 90 percent CPU](docs/screenshots/resources.png)
+
+</details>
+
+<details>
+<summary><strong>Optimization</strong> · Review high-priority recommendations</summary>
+
+Open a finding to inspect the evidence behind it. A dash in the savings column means CloudPulse has no estimate for that finding.
+
+![High-priority findings for idle virtual machines, unattached storage and an unexpected increase in AWS spending](docs/screenshots/optimization.png)
+
+</details>
 
 ## Quick start
+
+The default demo needs no provider credentials and makes no cloud or SMTP requests. Recommendations are advisory. No monitoring code applies changes to cloud infrastructure. The separate Terraform examples are disabled by default.
 
 Install Docker with the Compose plugin and Python 3.12 or newer. From this directory run the following commands. On Windows, use `python` or `py -3.12`.
 
