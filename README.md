@@ -20,7 +20,7 @@
 
 | Topic | Jump to |
 |---|---|
-| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) |
+| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) |
 | **Screenshots** | [Overview](#dashboard-overview) · [Cost analytics](#cost-analytics) · [Resource inventory](#resource-inventory) · [Optimization](#optimization) |
 | **Getting started** | [Quick start](#quick-start) · [What to try](#what-to-try) · [Native development without Docker](#native-development-without-docker) |
 | **Design** | [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack) · [Project Structure](#project-structure) |
@@ -331,5 +331,20 @@ terraform -chdir=infra/azure validate
 ## Deployment boundary
 
 This repository provides a single-organization application and local deployment. Before handling production data, complete an approved live-provider validation, backups and restore exercises, schema migrations, centralized audit logging, enterprise authentication, TLS, secret delivery, rate limits, data retention and load testing. Separate scheduling before adding API replicas. No availability, benchmark or realized savings claims are made.
+
+## Roadmap
+
+This proposed roadmap prioritizes billing accuracy and team budgets. No release dates are set. Monitoring will remain read-only, and resource owners will decide whether to act on recommendations.
+
+| Stage | Feature | What users could do |
+|---|---|---|
+| **Planned** | Billing reconciliation | Find gaps in each provider’s billing history and reload corrected charges without double counting. |
+| **Planned** | Team budgets | Set budgets by owner or cost center using resource tags. See unallocated spend separately. |
+| **Later** | Recommendation reviews | Assign findings to owners, record decisions and schedule follow-ups for deferred recommendations. |
+| **Later** | Single sign-on and audit history | Map identity provider groups to [CloudPulse roles](#roles-and-administration). See who triggered a collection or exported a report. |
+| **Exploring** | Multiple cloud accounts | Compare AWS accounts and Azure subscriptions with separate permissions and collection status for each. |
+| **Exploring** | Forecast comparisons | Test the [current forecast](docs/schema.md#collection-and-calculations) and a model that accounts for weekday patterns against past monthly bills. |
+
+See [Key Features](#key-features) for current capabilities and [verification results](docs/verification.md#reproduction-and-limitations) for test coverage and limitations.
 
 [↑ Back to contents](#table-of-contents)
