@@ -25,3 +25,13 @@ Run the commands in the [README](../README.md#tests-and-delivery-pipeline). Run 
 See [GitHub Actions](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml) for results by commit.
 
 No cloud account credentials were used. AWS and Azure results are mocked, SMTP is mocked, and no external email was sent. No Terraform plan, apply or destroy was executed. Verify billing agreement compatibility, coverage, identity, quotas and network access in an approved environment. Validate the real SMTP relay with an approved recipient before relying on delivery. High availability, disaster recovery, load behavior and a production security review are outside these local results.
+
+## Dependabot fix watch
+
+The [hosted monitor](../.github/workflows/dependabot-watch.yml) checks [Dependabot #16738](https://github.com/dependabot/dependabot-core/issues/16738) and upstream release notes at minute 17 of each hour. The [tracking issue](https://github.com/BhanuPartapSinghRana/CloudPulse/issues/1) receives status updates and public links. Only the scheduled or manually started monitor on this repository’s main branch can post updates and request a fresh CI run. It uses GitHub’s temporary workflow token and requires no cloud accounts.
+
+The monitor looks for a successful pip graph submission after a possible fix and checks job logs and annotations across active workflows. It checks the previous completed monitor run because the current log is still being written. A new clean graph can also reveal an unannounced rollout. A release alone cannot establish a clean result. GitHub controls when the managed graph job runs.
+
+Closing the tracker stops further checks. The monitor also stops reporting after successful verification. GitHub may [disable scheduled workflows after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The monitor posts a reminder after 52 days without a push. To resume a disabled schedule, open **Actions → Dependabot fix watch → Enable workflow**.
+
+Run `python -m unittest discover -s scripts` from the repository root for the offline tests. With GitHub CLI authenticated, `python scripts/dependabot_watch.py` performs a read-only check.
