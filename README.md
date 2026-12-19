@@ -16,7 +16,8 @@
 [![Grafana](docs/badges/grafana.svg)](ops/dashboards/cloudpulse.json)
 [![GitHub Actions](docs/badges/github-actions.svg)](.github/workflows/ci.yml)
 
-[Quick start](#quick-start) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Technology stack](#technology-stack) · [Architecture](#architecture) · [Data flow](#data-flow) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+[Quick start](#quick-start) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack)<br>
+[Project Structure](#project-structure) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
 
 ## Dashboard
 
@@ -179,6 +180,51 @@ Both diagrams use [AWS Architecture Icons](https://aws.amazon.com/architecture/i
 | Operations | Docker Compose, Grafana provisioning, opt-in Terraform, GitHub Actions |
 
 Read the [architecture plan and data flow](docs/architecture.md), [schema and decision rules](docs/schema.md) and [API reference](docs/api.md). One organization and one fixed account/subscription combination are supported per database. Keep one API worker because scheduling and the collection lock are in process.
+
+## Project Structure
+
+The [Dockerfile](Dockerfile) packages the React dashboard and FastAPI service in one image. [Docker Compose](compose.yaml) runs it alongside PostgreSQL and Grafana. The [Terraform examples](docs/cloud-integration.md#optional-infrastructure-and-cleanup) are separate and disabled by default.
+
+```text
+CloudPulse/
+├── .github/              # Repository automation
+│   └── workflows/        # GitHub Actions checks
+├── backend/              # Python service and dependencies
+│   ├── app/              # FastAPI routes, collection and FinOps rules
+│   │   └── providers/    # AWS, Azure and synthetic data sources
+│   └── tests/            # API, billing, alert and provider tests
+├── docs/                 # Setup guides, API reference and walkthrough
+│   ├── badges/           # Technology badges and attribution
+│   ├── diagrams/         # Architecture and data flow diagrams
+│   ├── features/         # Feature icons and their license
+│   └── screenshots/      # Dashboard screenshots and demo GIF
+├── frontend/             # React, TypeScript and Vite configuration
+│   ├── public/           # Static assets served by the console
+│   └── src/              # Pages, charts, API client and UI tests
+├── infra/                # Optional Terraform examples
+│   ├── aws/              # AWS configuration and provider lock file
+│   ├── azure/            # Azure configuration and provider lock file
+│   └── modules/          # Reusable Terraform modules
+│       ├── aws/          # Private S3 bucket
+│       └── azure/        # Resource group and storage account
+├── ops/                  # PostgreSQL setup and AWS read-only policy
+│   ├── dashboards/       # Grafana dashboard definitions
+│   └── provisioning/     # Grafana startup configuration
+│       ├── dashboards/   # Dashboard file locations
+│       └── datasources/  # PostgreSQL connection for Grafana
+├── scripts/              # Local setup, smoke tests and packaging
+├── .env.example          # Environment variable template
+├── compose.yaml          # Local API, PostgreSQL and Grafana stack
+├── compose.live.yaml     # Optional live-mode overlay
+└── Dockerfile            # API image with the compiled dashboard
+```
+
+| Task | Where to start |
+|---|---|
+| Trace a dashboard request | Follow the [React API client](frontend/src/data.ts) to the [FastAPI routes](backend/app/main.py) and [cost calculations](backend/app/analytics.py). |
+| Check how resources are collected | Start with the [collector](backend/app/collector.py), then open the [AWS](backend/app/providers/aws.py), [Azure](backend/app/providers/azure.py) or [demo](backend/app/providers/demo.py) provider. |
+| Change a dashboard view | Open the [navigation and page layout](frontend/src/main.tsx), [resource and cost views](frontend/src/pages.tsx) or [charts](frontend/src/charts.tsx). |
+| Reproduce a CI check | Find the command in the [workflow](.github/workflows/ci.yml) or inspect the [Compose smoke test](scripts/smoke.py). |
 
 ## Native development without Docker
 
