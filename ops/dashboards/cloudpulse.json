@@ -1,0 +1,58 @@
+{
+  "uid": "cloudpulse",
+  "title": "CloudPulse | Cloud operations",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "refresh": "5m",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Daily spend (USD)",
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pulse-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT ts AS \"time\", provider AS metric, value::double precision AS value FROM observability.spend WHERE $__timeFilter(ts) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Mean observed CPU (%)",
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pulse-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT ts AS \"time\", provider AS metric, value::double precision AS value FROM observability.utilization WHERE $__timeFilter(ts) ORDER BY 1"
+        }
+      ]
+    }
+  ]
+}

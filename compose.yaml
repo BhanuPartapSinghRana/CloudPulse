@@ -1,0 +1,77 @@
+name: cloudpulse
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cloudpulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/configure.py}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Missing app password}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:?Missing Grafana reader password}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./ops/init.sql:/docker-entrypoint-initdb.d/01.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d cloudpulse"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      target: ${BUILD_TARGET:-standard}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CLOUDPULSE_PORT:-8080}:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://pulse:${APP_DB_PASSWORD}@db/cloudpulse
+      GRAFANA_VIEWS: "true"
+      CLOUDPULSE_MODE: ${CLOUDPULSE_MODE:-demo}
+      ADMIN_USER: ${ADMIN_USER:-operator}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Missing administrator password}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      COLLECTION_MINUTES: ${COLLECTION_MINUTES:-60}
+      MONTHLY_BUDGET_USD: ${MONTHLY_BUDGET_USD:-}
+      REQUIRED_TAGS: ${REQUIRED_TAGS:-Environment,Owner}
+      CPU_THRESHOLD: ${CPU_THRESHOLD:-85}
+      BUDGET_THRESHOLD: ${BUDGET_THRESHOLD:-80}
+      COST_INCREASE_PERCENT: ${COST_INCREASE_PERCENT:-30}
+      LIVE_PROVIDERS: ${LIVE_PROVIDERS:-}
+      AWS_REGIONS: ${AWS_REGIONS:-us-east-1}
+      AWS_RESOURCE_COSTS: ${AWS_RESOURCE_COSTS:-false}
+      AZURE_SUBSCRIPTION_ID: ${AZURE_SUBSCRIPTION_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:12.4.1
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Missing Grafana password}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      METRICS_PASSWORD: ${METRICS_PASSWORD}
+      PULSE_MODE: ${CLOUDPULSE_MODE:-demo}
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./ops/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/dashboards:/etc/grafana/cloudpulse:ro
+    restart: unless-stopped
+volumes:
+  postgres:
+  grafana:

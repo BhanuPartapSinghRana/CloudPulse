@@ -1,0 +1,171 @@
+# CloudPulse
+
+**A read-only AWS and Microsoft Azure monitoring and FinOps console.** CloudPulse combines inventory, resource utilization, billing, budgets and evidence-based optimization reviews in a single workspace.
+
+[Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+
+> The default demo runs entirely on synthetic data. It needs no provider credentials and makes no cloud or SMTP requests. Recommendations are advisory. No monitoring code applies changes to cloud infrastructure. The separate Terraform examples are disabled by default.
+
+## Quick start
+
+Install Docker with the Compose plugin and Python 3.12 or newer. From this directory run the following commands. On Windows, use `python` or `py -3.12`.
+
+```sh
+python scripts/configure.py
+docker compose up --build -d --wait
+docker compose ps
+```
+
+The setup script writes randomized local credentials to a private, ignored `.env` file once. It preserves an existing file. Do not commit it, print its contents in CI, or share a resolved Compose configuration. Use a fresh checkout for each environment. The first build downloads dependencies and container images.
+
+Run `python scripts/smoke.py` to verify the demo, including a Grafana datasource health check. The script uses the generated Grafana credential on loopback only. After rotating it, update your private environment accordingly. The table uses default ports. If port 3000 is occupied, set `GRAFANA_PORT=3301` in `.env` before startup and open the [alternate Grafana address](http://127.0.0.1:3301/d/cloudpulse).
+
+| Service | Local address | Access |
+|---|---|---|
+| CloudPulse | [Dashboard](http://127.0.0.1:8080) | Guest analyst in demo. Use the account menu for administrator sign-in |
+| API | [Swagger UI](http://127.0.0.1:8080/docs) · [Health](http://127.0.0.1:8080/api/health) | Same-origin session cookie in live mode |
+| Grafana | [Cloud operations](http://127.0.0.1:3000/d/cloudpulse) | User `admin` and generated `GRAFANA_PASSWORD` in local `.env` |
+| PostgreSQL | Internal address `db:5432` | Isolated Compose network. No host database port |
+
+The admin name is `ADMIN_USER` and the bootstrap password is `ADMIN_PASSWORD` in `.env`. Rotate through the CLI. Changing the bootstrap environment value alone does not reset a stored password. PostgreSQL and Grafana initialization credentials also apply at first creation of their volumes. The default host bindings are loopback only. Set `CLOUDPULSE_PORT` and `GRAFANA_PORT` in `.env` if a port is occupied.
+
+**Lower-memory Docker build** — Compile on the host first with Node.js 24. This avoids compiling TypeScript while Docker installs Python packages. Use only your own trusted, freshly built bundle.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+$env:BUILD_TARGET = "local"
+docker compose up -d --build --wait
+Remove-Item Env:BUILD_TARGET
+```
+
+On Linux or macOS run the two npm commands using `npm`, then `BUILD_TARGET=local docker compose up -d --build --wait`. The default `standard` target builds both stages from source.
+
+## What to try
+
+1. In **Overview**, choose a provider and a period. Toggle either trend line or switch between daily and weekly buckets.
+2. In **Resources**, sort by CPU or cost and inspect an asset. Compare current measurements with the sampled mean and peak. Use Ctrl+K to search.
+3. In **Cost analytics**, compare providers, services, resources and months. The budget and forecast always refer to the current UTC month across providers.
+4. Inspect **Optimization** evidence. A missing price remains blank. A savings ceiling assumes the observed charge could be avoided entirely. Verify all actions independently.
+5. Open **Alerts** to mark notifications read. View **Reports** for scheduled snapshots or use **Export** for the current selection. Test light and dark themes and responsive navigation.
+6. In **Settings**, review connection timestamps, thresholds and tag requirements. Only admins can initiate collection. The refresh icon reloads stored data without calling billing APIs.
+
+[Step-by-step walkthrough and interview talking points](docs/walkthrough.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[React console] --> API[FastAPI]
+    API --> DB[(PostgreSQL)]
+    Jobs[Scheduler] --> Adapters[AWS and Azure readers or demo]
+    Adapters --> DB
+    DB --> Rules[FinOps and alert rules]
+    Rules --> API
+    Rules --> Reports[CSV and PDF snapshots]
+    Rules --> SMTP[Optional email]
+    DB --> Views[Aggregate views]
+    Views --> Grafana
+```
+
+| Component | Implementation |
+|---|---|
+| Dashboard | React, TypeScript, Vite, Recharts, Lucide, locally bundled Inter |
+| Application | FastAPI, SQLAlchemy, Argon2, opaque sessions, role dependencies, ReportLab |
+| AWS | boto3 for EC2, EBS, Elastic IPs, S3, RDS, CloudWatch and Cost Explorer |
+| Microsoft Azure | Azure Identity and REST adapters for ARM, Azure Monitor and Cost Management |
+| Data | PostgreSQL 16 in Compose, optional SQLite for native development |
+| Operations | Docker Compose, Grafana provisioning, opt-in Terraform, GitHub Actions |
+
+Read the [architecture plan and data flow](docs/architecture.md), [schema and decision rules](docs/schema.md) and [API reference](docs/api.md). One organization and one fixed account/subscription combination are supported per database. Keep one API worker because scheduling and the collection lock are in process.
+
+## Native development without Docker
+
+Use Python 3.12 and Node 24 for parity with the tested setup. The backend reads `.env` from the project when present. For a clean, synthetic run leave `CLOUDPULSE_MODE=demo` and `DATABASE_URL` unset. This path stores `backend/cloudpulse.db` and serves the production UI at [port 8000](http://127.0.0.1:8000) after a build.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+Set-Location backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+cd backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+For hot reload, leave the API running and start `npm --prefix frontend run dev` from the root in another terminal. Open the Vite URL. Its `/api` proxy targets port 8000. For a native PostgreSQL connection supply a `postgresql+psycopg://` SQLAlchemy URL through the environment or a secret manager. Leave `GRAFANA_VIEWS` off unless the observability schema and grants from [init.sql](ops/init.sql) are installed.
+
+## Roles and administration
+
+| Permission | Viewer | Analyst | Admin |
+|---|---|---|---|
+| View dashboard, inventory, findings and report index | Yes | Yes | Yes |
+| Mark personal alerts read | Yes | Yes | Yes |
+| Download PDF and CSV | No | Yes | Yes |
+| Request collection | No | No | Yes |
+| Modify monitored cloud resources | No | No | No |
+
+Create or update a user in Compose using `docker compose exec api python -m app.auth alice viewer`. The CLI securely prompts for a password of at least 14 characters and revokes the user's existing sessions. Use `analyst` or `admin` as appropriate. In native development run `python -m app.auth alice viewer` from `backend` in the activated virtual environment.
+
+## Configuration
+
+| Setting | Default or meaning |
+|---|---|
+| CLOUDPULSE_MODE | `demo` or explicit `live` |
+| LIVE_PROVIDERS | Empty until enabled. Comma-separated `AWS,Azure` in live mode |
+| AWS_REGIONS / AWS_RESOURCE_COSTS | `us-east-1` / `false`. Optional EC2 billing detail |
+| AZURE_SUBSCRIPTION_ID | Required for Azure live mode |
+| COLLECTION_MINUTES | 60, minimum 5. The demo changes by UTC day |
+| REQUIRED_TAGS | `Environment,Owner` |
+| MONTHLY_BUDGET_USD | Generated fixture uses 16000. Live mode has no budget until configured |
+| CPU_THRESHOLD / BUDGET_THRESHOLD / COST_INCREASE_PERCENT | 85 / 80 / 30 percent |
+| SECURE_COOKIES | `false` for local HTTP. Enable with TLS |
+| SMTP_HOST / SMTP_PORT / SMTP_FROM / ALERT_EMAIL | Live email relay and recipient. Optional SMTP_USER and SMTP_PASSWORD |
+
+Use the [cloud integration guide](docs/cloud-integration.md) for scoped access, cost estimation, live deployment and optional infrastructure. No provider access is needed for tests. Query costs can accrue even for a read-only identity. Do not run Terraform or enable live mode without approval.
+
+## Reports and coverage
+
+Daily infrastructure and daily recommendation snapshots are generated on the first successful collection of the UTC day. The weekly report covers the prior seven complete days on Monday with an initial snapshot on first run. The monthly report covers the previous calendar month. Reports preserve data available when generated. Late billing revisions can make a new export differ. Inventory columns are current at generation. Absent provider observations stay null. The date filter controls billing and sampled metrics. A stakeholder should validate currency, visibility and billing basis before comparing providers.
+
+## Tests and delivery pipeline
+
+```sh
+cd backend
+python -m pytest -q
+ruff check .
+ruff format --check .
+cd ../frontend
+npm test
+npm run build
+cd ..
+terraform fmt -check -recursive infra
+terraform -chdir=infra/aws init -backend=false
+terraform -chdir=infra/aws validate
+terraform -chdir=infra/azure init -backend=false
+terraform -chdir=infra/azure validate
+```
+
+[GitHub Actions](.github/workflows/ci.yml) runs backend checks, frontend tests and build, Terraform validation and a demo Compose smoke test. It has read-only repository permissions and contains no cloud deployment step. [Local verification and limitations](docs/verification.md) distinguish executed tests from checks that need live credentials.
+
+## Troubleshooting and cleanup
+
+- **No data** — Check `docker compose ps` and `docker compose logs --tail=60 api`. Inspect provider warnings and timestamps. A healthy API can still have missing metrics. Verify scope, tag permission, agent dimensions and USD billing.
+- **Database startup fails** — Check for an old volume with different initialization credentials. Restore the matching secret or rotate the database role using an authorized administrator. Never remove a volume to fix a credential mismatch.
+- **Grafana shows no series** — Check API health, the time window, the CloudPulse datasource and the two observability views. The Grafana reader has no base-table privileges.
+- **Stop and preserve data** — Run `docker compose down`. Restore with `docker compose up -d`. For a different project or overlay, pass the same `-p` and `-f` arguments used at startup. Stop native servers with Ctrl+C.
+- **Permanent disposal** — After backing up any needed information and checking the project name, `docker compose down --volumes --remove-orphans` deletes that project's database and Grafana volumes. Remove the CloudPulse image with `docker image rm cloudpulse-api` only when no longer needed. Delete only this project's `.env`, `.venv`, `frontend/node_modules`, `frontend/dist` and native SQLite database and sidecars after shutdown if retiring the local project. Retain source files and Terraform state until infrastructure cleanup is verified.
+- **Cloud cleanup** — Follow the [Terraform and identity cleanup steps](docs/cloud-integration.md#optional-infrastructure-and-cleanup). Verify no remaining charges. Docker teardown does not remove cloud resources.
+
+## Deployment boundary
+
+This repository provides a single-organization application and local deployment. Before handling production data, complete an approved live-provider validation, backups and restore exercises, schema migrations, centralized audit logging, enterprise authentication, TLS, secret delivery, rate limits, data retention and load testing. Separate scheduling before adding API replicas. No availability, benchmark or realized savings claims are made.
