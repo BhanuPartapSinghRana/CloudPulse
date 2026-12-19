@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-labelledby="title">
+  <title id="title">Cost analytics</title>
+  <!-- Lucide ChartNoAxesCombined from lucide-react 0.562.0. See LICENSE in this directory. -->
+  <rect x=".5" y=".5" width="35" height="35" rx="9" fill="#0A302B" stroke="#53E0AD" stroke-opacity=".38"/>
+  <g transform="translate(6 6)" stroke="#53E0AD" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M12 16v5"/>
+    <path d="M16 14v7"/>
+    <path d="M20 10v11"/>
+    <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/>
+    <path d="M4 18v3"/>
+    <path d="M8 14v7"/>
+  </g>
+</svg>

@@ -16,7 +16,7 @@
 [![Grafana](docs/badges/grafana.svg)](ops/dashboards/cloudpulse.json)
 [![GitHub Actions](docs/badges/github-actions.svg)](.github/workflows/ci.yml)
 
-[Quick start](#quick-start) · [Dashboard](#dashboard) · [Technology stack](#technology-stack) · [Architecture](#architecture) · [Data flow](#data-flow) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+[Quick start](#quick-start) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Technology stack](#technology-stack) · [Architecture](#architecture) · [Data flow](#data-flow) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
 
 ## Dashboard
 
@@ -59,6 +59,49 @@ Open a finding to inspect the evidence behind it. A dash in the savings column m
 ![High-priority findings for idle virtual machines, unattached storage and an unexpected increase in AWS spending](docs/screenshots/optimization.png)
 
 </details>
+
+## Key Features
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/resources.png" title="View the resource inventory screenshot"><img src="docs/features/inventory.svg" width="36" height="36" alt="View the resource inventory screenshot"></a><br>
+      <strong>Cloud inventory</strong><br>
+      Search AWS and Azure resources by name, ID or region. Filter by service and health.
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/overview.png" title="View the utilization dashboard screenshot"><img src="docs/features/utilization.svg" width="36" height="36" alt="View the utilization dashboard screenshot"></a><br>
+      <strong>Resource utilization</strong><br>
+      Compare current CPU usage with its average and peak. Check memory and storage where available.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/cost-analytics.png" title="View the cost analytics screenshot"><img src="docs/features/costs.svg" width="36" height="36" alt="View the cost analytics screenshot"></a><br>
+      <strong>Cost analytics</strong><br>
+      Break down costs by cloud, service or resource. Compare the month-end forecast with your budget.
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/optimization.png" title="View sample optimization findings"><img src="docs/features/optimization.svg" width="36" height="36" alt="View sample optimization findings"></a><br>
+      <strong>Optimization</strong><br>
+      Review idle VMs and unattached disks. Check the evidence and any estimated savings before acting.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="#configuration" title="See alert thresholds and email settings"><img src="docs/features/alerts.svg" width="36" height="36" alt="See alert thresholds and email settings"></a><br>
+      <strong>Alerts</strong><br>
+      Track high CPU, status changes, budget thresholds and cost spikes. Enable email alerts in live mode.
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="#reports-and-coverage" title="See report schedules and coverage"><img src="docs/features/reports.svg" width="36" height="36" alt="See report schedules and coverage"></a><br>
+      <strong>Scheduled reports</strong><br>
+      Download daily inventory, weekly utilization and monthly cost reports as PDF or CSV.
+    </td>
+  </tr>
+</table>
+
+[Five-minute demo](docs/walkthrough.md#five-minute-tour) · [Recommendation rules](docs/schema.md#decision-rules) · [Access by role](#roles-and-administration)
 
 ## Quick start
 

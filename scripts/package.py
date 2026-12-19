@@ -34,6 +34,8 @@ patterns = (
     "docs/cloudpulse-banner.webp",
     "docs/badges/*.svg",
     "docs/badges/README.md",
+    "docs/features/*.svg",
+    "docs/features/LICENSE",
     "docs/diagrams/cloud-architecture.svg",
     "docs/diagrams/data-flow.svg",
     "docs/screenshots/cloudpulse-demo.gif",

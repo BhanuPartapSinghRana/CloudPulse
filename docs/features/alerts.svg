@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-labelledby="title">
+  <title id="title">Alerts</title>
+  <!-- Lucide Bell from lucide-react 0.562.0. See LICENSE in this directory. -->
+  <rect x=".5" y=".5" width="35" height="35" rx="9" fill="#371D2B" stroke="#FF8B9B" stroke-opacity=".38"/>
+  <g transform="translate(6 6)" stroke="#FF8B9B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M10.268 21a2 2 0 0 0 3.464 0"/>
+    <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>
+  </g>
+</svg>
