@@ -27,7 +27,7 @@
 | **Administration** | [Roles and administration](#roles-and-administration) · [Configuration](#configuration) · [Reports and coverage](#reports-and-coverage) |
 | **Delivery** | [Tests and delivery pipeline](#tests-and-delivery-pipeline) · [Troubleshooting and cleanup](#troubleshooting-and-cleanup) · [Deployment boundary](#deployment-boundary) |
 | **Guides** | [Cloud setup and costs](docs/cloud-integration.md) · [API reference](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md) |
-| **Community** | [Contributing](#contributing) · [Author and Contact](#author-and-contact) · [License](#license) |
+| **Community** | [Contributing](#contributing) · [Acknowledgements](#acknowledgements) · [Author and Contact](#author-and-contact) · [License](#license) |
 
 ## Dashboard
 
@@ -369,6 +369,23 @@ Search [GitHub Issues](https://github.com/BhanuPartapSinghRana/CloudPulse/issues
 
 > [!IMPORTANT]
 > Keep monitoring read-only and recommendations advisory. Use synthetic data in tests and screenshots. Never share credentials, `.env` files, Terraform state or customer data in commits, issues or pull requests. Get approval before testing against live accounts or provisioning resources.
+
+## Acknowledgements
+
+Thank you to the maintainers, contributors and documentation teams behind the open-source projects and cloud services that CloudPulse uses.
+
+| Area | How these projects support CloudPulse |
+|---|---|
+| **AWS** | [Boto3](https://github.com/boto/boto3) collects resource inventory, Amazon CloudWatch metrics and AWS Cost Explorer charges. |
+| **Microsoft Azure** | [Azure Identity](https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/identity/azure-identity) handles authentication. [Requests](https://github.com/psf/requests) calls the Azure Resource Manager, Azure Monitor and Azure Cost Management APIs. |
+| **Python API** | [FastAPI](https://github.com/fastapi/fastapi) and Uvicorn serve the API. Pydantic validates inputs, argon2-cffi hashes passwords and python-dotenv loads local settings. |
+| **Data and reports** | [SQLAlchemy](https://www.sqlalchemy.org/) and Psycopg connect the API to PostgreSQL. SQLite supports local development. [ReportLab](https://www.reportlab.com/) generates PDF reports. |
+| **Dashboard** | [React](https://react.dev/) and TypeScript power the console. [Recharts](https://github.com/recharts/recharts) shows spending trends and costs by service. Vite builds the dashboard on Node.js. |
+| **Operations** | [Docker Compose](https://github.com/docker/compose) runs the local stack. [Grafana](https://github.com/grafana/grafana) charts data from read-only PostgreSQL views. [Terraform](https://github.com/hashicorp/terraform) defines the optional AWS and Azure examples. |
+| **Quality checks** | [GitHub Actions](.github/workflows/ci.yml) runs Ruff, pytest and Vitest. The tests use `httpx2` for API requests, pypdf for PDF exports, and React Testing Library with jsdom for dashboard interactions. |
+| **Design** | [Lucide](https://lucide.dev/) supplies the interface icons. [Fontsource](https://fontsource.org/fonts/inter) packages Inter for local use. [Devicon](https://github.com/devicons/devicon) and the AWS and Azure architecture icon sets supply artwork for the README. |
+
+[Backend dependencies](backend/requirements.txt) · [Python development tools](backend/requirements-dev.txt) · [Frontend dependencies](frontend/package.json) · [Artwork credits](docs/badges/README.md#icon-sources) · [Icon licenses](docs/features/LICENSE)
 
 ## Author and Contact
 
