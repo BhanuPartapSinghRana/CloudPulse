@@ -31,6 +31,8 @@ patterns = (
     "ops/**/*.yaml",
     "ops/*.sql",
     "docs/*.md",
+    "docs/badges/*.svg",
+    "docs/badges/README.md",
     "docs/diagrams/cloud-architecture.svg",
     "docs/diagrams/data-flow.svg",
     "docs/screenshots/cloudpulse-demo.gif",

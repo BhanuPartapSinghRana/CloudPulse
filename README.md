@@ -1,10 +1,22 @@
-# CloudPulse
+# <img src="frontend/public/pulse.svg" width="40" height="35" align="center" alt=""> CloudPulse
 
 [![CloudPulse checks on main](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml?query=branch%3Amain)
 
 **A read-only AWS and Microsoft Azure monitoring and FinOps console.** CloudPulse combines inventory, resource utilization, billing, budgets and evidence-based optimization reviews in a single workspace.
 
-[Quick start](#quick-start) · [Dashboard](#dashboard) · [Architecture](#architecture) · [Data flow](#data-flow) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+[![AWS](docs/badges/aws.svg)](docs/cloud-integration.md#aws)
+[![Microsoft Azure](docs/badges/azure.svg)](docs/cloud-integration.md#microsoft-azure)
+[![Python](docs/badges/python.svg)](backend/requirements.txt)
+[![FastAPI](docs/badges/fastapi.svg)](docs/api.md)
+[![React](docs/badges/react.svg)](frontend/src/main.tsx)
+[![TypeScript](docs/badges/typescript.svg)](frontend/tsconfig.json)<br>
+[![PostgreSQL](docs/badges/postgresql.svg)](docs/schema.md)
+[![Docker](docs/badges/docker.svg)](compose.yaml)
+[![Terraform](docs/badges/terraform.svg)](docs/cloud-integration.md#optional-infrastructure-and-cleanup)
+[![Grafana](docs/badges/grafana.svg)](ops/dashboards/cloudpulse.json)
+[![GitHub Actions](docs/badges/github-actions.svg)](.github/workflows/ci.yml)
+
+[Quick start](#quick-start) · [Dashboard](#dashboard) · [Technology stack](#technology-stack) · [Architecture](#architecture) · [Data flow](#data-flow) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
 
 ## Dashboard
 
@@ -110,14 +122,16 @@ The scheduler or an administrator starts collection. CloudPulse commits each pro
 
 Both diagrams use [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) and [Microsoft Azure Architecture Icons](https://learn.microsoft.com/en-us/azure/architecture/icons/).
 
-### Components
+## Technology stack
 
 | Component | Implementation |
 |---|---|
-| Dashboard | React, TypeScript, Vite, Recharts, Lucide, locally bundled Inter |
-| Application | FastAPI, SQLAlchemy, Argon2, opaque sessions, role dependencies, ReportLab |
-| AWS | boto3 for EC2, EBS, Elastic IPs, S3, RDS, CloudWatch and Cost Explorer |
-| Microsoft Azure | Azure Identity and REST adapters for ARM, Azure Monitor and Cost Management |
+| Dashboard | React, TypeScript, Recharts, Lucide and locally bundled Inter. Vite builds the console on Node.js 24. |
+| Application | Python 3.12, FastAPI, SQLAlchemy, Argon2, opaque sessions, role checks and ReportLab |
+| AWS inventory | boto3 for EC2, EBS, Elastic IPs, S3 and RDS |
+| Azure inventory | Azure Identity and Azure Resource Manager REST APIs for VMs, disks, public IPs, storage accounts and resource groups |
+| Metrics | [![Amazon CloudWatch](docs/badges/cloudwatch.svg)](backend/app/providers/aws.py) [![Azure Monitor](docs/badges/azure-monitor.svg)](backend/app/providers/azure.py) |
+| Billing | [![AWS Cost Explorer](docs/badges/cost-explorer.svg)](backend/app/providers/aws.py) [![Azure Cost Management](docs/badges/cost-management.svg)](backend/app/providers/azure.py) |
 | Data | PostgreSQL 16 in Compose, optional SQLite for native development |
 | Operations | Docker Compose, Grafana provisioning, opt-in Terraform, GitHub Actions |
 

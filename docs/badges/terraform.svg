@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="32" viewBox="0 0 116 32" role="img" aria-labelledby="title">
+  <title id="title">Terraform</title>
+  <rect x=".5" y=".5" width="115" height="31" rx="7" fill="#131E30" stroke="#354961"/>
+  <g transform="translate(9 6) scale(0.15625)">
+    <g fill-rule="evenodd"><path d="M77.941 44.5v36.836L46.324 62.918V26.082zm0 0" fill="#9D88FF"/><path d="M81.41 81.336l31.633-18.418V26.082L81.41 44.5zm0 0" fill="#7966D6"/><path d="M11.242 42.36L42.86 60.776V23.941L11.242 5.523zm0 0M77.941 85.375L46.324 66.957v36.82l31.617 18.418zm0 0" fill="#9D88FF"/></g>
+  </g>
+  <text x="71" y="21" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="14" text-anchor="middle" fill="#F1F6FF">Terraform</text>
+</svg>
