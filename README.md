@@ -8,9 +8,18 @@
 
 ## Dashboard
 
-The overview shows 30 days of AWS and Azure spending alongside resource health and optimization findings. All screenshots use **synthetic demo data**. Savings estimates represent a 30-day upper bound.
+This 23-second tour uses **synthetic demo data**. Compare daily AWS and Azure spending, explore costs by service, then inspect the evidence behind an idle VM recommendation.
+
+![CloudPulse demo comparing AWS and Azure costs, highlighting EC2 and Virtual Machines spending, and reviewing CPU history and a savings estimate for an idle EC2 instance](docs/screenshots/cloudpulse-demo.gif)
+
+<details>
+<summary><strong>Overview</strong> · View a still image of the dashboard</summary>
+
+The overview shows 30 days of spending alongside resource health and optimization findings. All screenshots use synthetic data. Savings estimates represent a 30-day upper bound.
 
 ![CloudPulse in dark mode showing daily AWS and Azure costs, spending by service, CPU usage and optimization findings](docs/screenshots/overview.png)
+
+</details>
 
 <details>
 <summary><strong>Cost analytics</strong> · Compare weekly spending and check the month-end forecast</summary>
