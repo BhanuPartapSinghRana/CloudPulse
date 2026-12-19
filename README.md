@@ -20,7 +20,7 @@
 
 | Topic | Jump to |
 |---|---|
-| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) · [Contributing](#contributing) |
+| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license) |
 | **Screenshots** | [Overview](#dashboard-overview) · [Cost analytics](#cost-analytics) · [Resource inventory](#resource-inventory) · [Optimization](#optimization) |
 | **Getting started** | [Quick start](#quick-start) · [What to try](#what-to-try) · [Native development without Docker](#native-development-without-docker) |
 | **Design** | [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack) · [Project Structure](#project-structure) |
@@ -227,7 +227,8 @@ CloudPulse/
 ├── .env.example          # Environment variable template
 ├── compose.yaml          # Local API, PostgreSQL and Grafana stack
 ├── compose.live.yaml     # Optional live-mode overlay
-└── Dockerfile            # API image with the compiled dashboard
+├── Dockerfile            # API image with the compiled dashboard
+└── LICENSE               # MIT license for CloudPulse
 ```
 
 | Task | Where to start |
@@ -367,5 +368,13 @@ Search [GitHub Issues](https://github.com/BhanuPartapSinghRana/CloudPulse/issues
 
 > [!IMPORTANT]
 > Keep monitoring read-only and recommendations advisory. Use synthetic data in tests and screenshots. Never share credentials, `.env` files, Terraform state or customer data in commits, issues or pull requests. Get approval before testing against live accounts or provisioning resources.
+
+## License
+
+CloudPulse is licensed under the [MIT License](LICENSE). Copyright © 2026 Bhanu Partap Singh Rana.
+
+You may use, modify and distribute CloudPulse, including for commercial purposes. Retain the copyright and permission notices in all copies or substantial portions of the software. CloudPulse comes without warranty.
+
+Third-party components and artwork retain their own terms. See the [badge and cloud icon credits](docs/badges/README.md#icon-sources) and the [Lucide and Feather license notices](docs/features/LICENSE).
 
 [↑ Back to contents](#table-of-contents)

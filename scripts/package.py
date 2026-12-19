@@ -1,4 +1,5 @@
 """Package source only. Never include local environment files, state, or databases."""
+
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -10,6 +11,7 @@ patterns = (
     ".gitattributes",
     ".gitignore",
     "Dockerfile",
+    "LICENSE",
     "README.md",
     "compose*.yaml",
     "backend/app/**/*.py",
@@ -54,7 +56,10 @@ with ZipFile(output, "w", ZIP_DEFLATED) as archive:
 with ZipFile(output) as archive:
     assert archive.testzip() is None
     assert ".env" not in archive.namelist()
-    assert {"frontend/package-lock.json", "backend/app/main.py", "README.md"} <= set(
-        archive.namelist()
-    )
+    assert {
+        "frontend/package-lock.json",
+        "backend/app/main.py",
+        "LICENSE",
+        "README.md",
+    } <= set(archive.namelist())
 print(f"Verified {len(files)} source files in {output.name}")
