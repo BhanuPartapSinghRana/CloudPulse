@@ -20,13 +20,14 @@
 
 | Topic | Jump to |
 |---|---|
-| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license) |
+| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) |
 | **Screenshots** | [Overview](#dashboard-overview) · [Cost analytics](#cost-analytics) · [Resource inventory](#resource-inventory) · [Optimization](#optimization) |
 | **Getting started** | [Quick start](#quick-start) · [What to try](#what-to-try) · [Native development without Docker](#native-development-without-docker) |
 | **Design** | [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack) · [Project Structure](#project-structure) |
 | **Administration** | [Roles and administration](#roles-and-administration) · [Configuration](#configuration) · [Reports and coverage](#reports-and-coverage) |
 | **Delivery** | [Tests and delivery pipeline](#tests-and-delivery-pipeline) · [Troubleshooting and cleanup](#troubleshooting-and-cleanup) · [Deployment boundary](#deployment-boundary) |
 | **Guides** | [Cloud setup and costs](docs/cloud-integration.md) · [API reference](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md) |
+| **Community** | [Contributing](#contributing) · [Author and Contact](#author-and-contact) · [License](#license) |
 
 ## Dashboard
 
@@ -368,6 +369,12 @@ Search [GitHub Issues](https://github.com/BhanuPartapSinghRana/CloudPulse/issues
 
 > [!IMPORTANT]
 > Keep monitoring read-only and recommendations advisory. Use synthetic data in tests and screenshots. Never share credentials, `.env` files, Terraform state or customer data in commits, issues or pull requests. Get approval before testing against live accounts or provisioning resources.
+
+## Author and Contact
+
+**Bhanu Partap Singh Rana** · Author and maintainer of CloudPulse
+
+[GitHub (@BhanuPartapSinghRana)](https://github.com/BhanuPartapSinghRana) · [Connect on LinkedIn](https://www.linkedin.com/in/bhanu-partap-singh-rana-) · [Report a bug or request a feature](https://github.com/BhanuPartapSinghRana/CloudPulse/issues)
 
 ## License
 
