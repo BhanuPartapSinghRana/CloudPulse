@@ -401,4 +401,15 @@ You may use, modify and distribute CloudPulse, including for commercial purposes
 
 Third-party components and artwork retain their own terms. See the [badge and cloud icon credits](docs/badges/README.md#icon-sources) and the [Lucide and Feather license notices](docs/features/LICENSE).
 
-[↑ Back to contents](#table-of-contents)
+---
+
+<p id="footer" align="center">
+  <img src="frontend/public/pulse.svg" width="44" height="38" alt="CloudPulse logo"><br>
+  <strong>CloudPulse</strong> · Multi-cloud monitoring and FinOps
+</p>
+
+<p align="center">
+  <a href="https://github.com/BhanuPartapSinghRana/CloudPulse"><strong>★ Star this repository</strong></a>
+  &nbsp;·&nbsp; <a href="#table-of-contents">Table of Contents</a>
+  &nbsp;·&nbsp; <a href="#-cloudpulse">↑ Back to Top</a>
+</p>
