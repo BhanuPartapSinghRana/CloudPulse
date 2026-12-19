@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="898" viewBox="0 0 1120 898" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">CloudPulse data flow</title>
+  <desc id="description">Inventory and metrics become timestamped resource samples. Billing rows become daily USD charges. Each provider commits separately in PostgreSQL. Dashboard queries, scheduled reports and alert checks use the stored data.</desc>
+  <!-- Service symbols from AWS Architecture Icons and Microsoft Azure Architecture Center. See README for sources. -->
+  <defs>
+    <!-- Arch_Amazon-EC2_64 -->
+    <g id="icon-ec2">
+          <g id="ec2-ref0" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+              <g id="ec2-ref1" fill="#ED7100">
+                  <rect id="ec2-ref2" x="0" y="0" width="80" height="80"></rect>
+              </g>
+              <path d="M27,53 L52,53 L52,28 L27,28 L27,53 Z M54,28 L58,28 L58,30 L54,30 L54,34 L58,34 L58,36 L54,36 L54,39 L58,39 L58,41 L54,41 L54,45 L58,45 L58,47 L54,47 L54,51 L58,51 L58,53 L54,53 L54,53.136 C54,54.164 53.164,55 52.136,55 L52,55 L52,59 L50,59 L50,55 L46,55 L46,59 L44,59 L44,55 L41,55 L41,59 L39,59 L39,55 L35,55 L35,59 L33,59 L33,55 L29,55 L29,59 L27,59 L27,55 L26.864,55 C25.836,55 25,54.164 25,53.136 L25,53 L22,53 L22,51 L25,51 L25,47 L22,47 L22,45 L25,45 L25,41 L22,41 L22,39 L25,39 L25,36 L22,36 L22,34 L25,34 L25,30 L22,30 L22,28 L25,28 L25,27.864 C25,26.836 25.836,26 26.864,26 L27,26 L27,22 L29,22 L29,26 L33,26 L33,22 L35,22 L35,26 L39,26 L39,22 L41,22 L41,26 L44,26 L44,22 L46,22 L46,26 L50,26 L50,22 L52,22 L52,26 L52.136,26 C53.164,26 54,26.836 54,27.864 L54,28 Z M41,65.876 C41,65.944 40.944,66 40.876,66 L14.124,66 C14.056,66 14,65.944 14,65.876 L14,39.124 C14,39.056 14.056,39 14.124,39 L20,39 L20,37 L14.124,37 C12.953,37 12,37.953 12,39.124 L12,65.876 C12,67.047 12.953,68 14.124,68 L40.876,68 C42.047,68 43,67.047 43,65.876 L43,61 L41,61 L41,65.876 Z M68,14.124 L68,40.876 C68,42.047 67.047,43 65.876,43 L60,43 L60,41 L65.876,41 C65.944,41 66,40.944 66,40.876 L66,14.124 C66,14.056 65.944,14 65.876,14 L39.124,14 C39.056,14 39,14.056 39,14.124 L39,20 L37,20 L37,14.124 C37,12.953 37.953,12 39.124,12 L65.876,12 C67.047,12 68,12.953 68,14.124 L68,14.124 Z" id="ec2-ref3" fill="#FFFFFF"></path>
+          </g></g>
+    <!-- 10021-icon-service-Virtual-Machine -->
+    <g id="icon-vm"><defs><linearGradient id="vm-ref0" x1="8.88" y1="12.21" x2="8.88" y2="0.21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0078d4" /><stop offset="0.82" stop-color="#5ea0ef" /></linearGradient><linearGradient id="vm-ref1" x1="8.88" y1="16.84" x2="8.88" y2="12.21" gradientUnits="userSpaceOnUse"><stop offset="0.15" stop-color="#ccc" /><stop offset="1" stop-color="#707070" /></linearGradient></defs><rect x="-0.12" y="0.21" width="18" height="12" rx="0.6" fill="url(#vm-ref0)" /><polygon points="11.88 4.46 11.88 7.95 8.88 9.71 8.88 6.21 11.88 4.46" fill="#50e6ff" /><polygon points="11.88 4.46 8.88 6.22 5.88 4.46 8.88 2.71 11.88 4.46" fill="#c3f1ff" /><polygon points="8.88 6.22 8.88 9.71 5.88 7.95 5.88 4.46 8.88 6.22" fill="#9cebff" /><polygon points="5.88 7.95 8.88 6.21 8.88 9.71 5.88 7.95" fill="#c3f1ff" /><polygon points="11.88 7.95 8.88 6.21 8.88 9.71 11.88 7.95" fill="#9cebff" /><path d="M12.49,15.84c-1.78-.28-1.85-1.56-1.85-3.63H7.11c0,2.07-.06,3.35-1.84,3.63a1,1,0,0,0-.89,1h9A1,1,0,0,0,12.49,15.84Z" fill="url(#vm-ref1)" /></g>
+    <!-- Arch_Amazon-CloudWatch_64 -->
+    <g id="icon-cw">
+          <g id="cw-ref0" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+              <g id="cw-ref1" fill="#E7157B">
+                  <rect id="cw-ref2" x="0" y="0" width="80" height="80"></rect>
+              </g>
+              <path d="M55.0592315,46.7773707 C55.0592315,42.8680281 51.8575588,39.6876305 47.9220646,39.6876305 C43.9865705,39.6876305 40.785903,42.8680281 40.785903,46.7773707 C40.785903,50.6867133 43.9865705,53.8671108 47.9220646,53.8671108 C51.8575588,53.8671108 55.0592315,50.6867133 55.0592315,46.7773707 M57.0697011,46.7773707 C57.0697011,51.7881194 52.9663327,55.8642207 47.9220646,55.8642207 C42.8788018,55.8642207 38.7754334,51.7881194 38.7754334,46.7773707 C38.7754334,41.7666219 42.8788018,37.6905206 47.9220646,37.6905206 C52.9663327,37.6905206 57.0697011,41.7666219 57.0697011,46.7773707 M65.5096522,60.4735504 L58.5011554,54.2026253 C57.9352082,54.9944794 57.2808004,55.7174332 56.5540156,56.3634982 L63.5524601,62.6334248 C64.1495696,63.1686502 65.0784065,63.1187225 65.6182176,62.5255808 C66.155013,61.9324392 66.1067617,61.010773 65.5096522,60.4735504 M47.9220646,57.6616197 C53.9645309,57.6616197 58.8801289,52.7786859 58.8801289,46.7773707 C58.8801289,40.7750569 53.9645309,35.8931217 47.9220646,35.8931217 C41.8806036,35.8931217 36.9650056,40.7750569 36.9650056,46.7773707 C36.9650056,52.7786859 41.8806036,57.6616197 47.9220646,57.6616197 M67.1119965,63.8626459 C66.4264264,64.6165549 65.47849,65 64.5285431,65 C63.7002296,65 62.8699057,64.708422 62.207456,64.1172774 L54.9305615,57.5987107 C52.9070239,58.8968321 50.505518,59.6587296 47.9220646,59.6587296 C40.7718297,59.6587296 34.9545361,53.8800921 34.9545361,46.7773707 C34.9545361,39.6746493 40.7718297,33.8960118 47.9220646,33.8960118 C55.0733048,33.8960118 60.8905985,39.6746493 60.8905985,46.7773707 C60.8905985,48.8154213 60.3990387,50.7366411 59.5465996,52.4511599 L66.8556616,58.9906963 C68.2750531,60.265851 68.3896499,62.4496907 67.1119965,63.8626459 M21.2803274,29.392529 C21.2803274,29.9117776 21.3124949,30.429029 21.3738143,30.9293051 C21.4089975,31.2138932 21.3205368,31.4984814 21.1295422,31.7131707 C20.9777518,31.8839236 20.7736891,31.9967603 20.550527,32.0347054 C18.0786547,32.6687878 14.0104695,34.5880104 14.0104695,40.3456782 C14.0104695,44.6933865 16.4240382,47.0929141 18.4495863,48.3411077 C19.1411878,48.7744806 19.9594489,49.0051468 20.8229456,49.0141338 L32.9450717,49.0251179 L32.9430613,51.0222278 L20.811888,51.0112437 C19.5664021,50.9982625 18.384246,50.6607509 17.3840374,50.0346569 C15.3765836,48.7974474 12,45.8896553 12,40.3456782 C12,33.66235 16.5999543,31.191925 19.3000149,30.319188 C19.2799102,30.0116331 19.2698579,29.702081 19.2698579,29.392529 C19.2698579,23.9324305 22.9982737,18.2696254 27.9420183,16.2215892 C33.7241287,13.8150717 39.8500294,15.0083449 44.3263399,19.4109737 C45.7135638,20.7749998 46.8545053,22.4316024 47.7300648,24.3478294 C48.9061895,23.3802296 50.355738,22.8460027 51.8836949,22.8460027 C54.8863312,22.8460027 58.2659305,25.1097268 58.8680661,30.0605622 C61.6797078,30.7046302 67.6206453,32.9553731 67.6206453,40.422567 C67.6206453,43.4042521 66.6797455,45.8666886 64.8230769,47.7419748 L63.3896121,46.3410022 C64.8632863,44.8531553 65.6101757,42.8620367 65.6101757,40.422567 C65.6101757,33.891019 60.1055101,32.2663701 57.737177,31.8719409 C57.4677741,31.827006 57.2295334,31.6752256 57.0757325,31.4515493 C56.9259525,31.2358614 56.8686541,30.9712444 56.9138897,30.7146157 C56.5851779,26.6604826 54.1605516,24.8431126 51.8836949,24.8431126 C50.4472144,24.8431126 49.1001998,25.5381069 48.1874466,26.7503526 C47.9652897,27.0439277 47.6044105,27.193711 47.2344841,27.139789 C46.8695838,27.085867 46.5629872,26.8362283 46.4373329,26.4917268 C45.6140456,24.2260057 44.4278686,22.3207628 42.9119745,20.8309188 C39.0327735,17.0154404 33.7281496,15.9809374 28.7170543,18.0649216 C24.5463352,19.7924217 21.2803274,24.7672224 21.2803274,29.392529" id="cw-ref3" fill="#FFFFFF"></path>
+          </g></g>
+    <!-- 00001-icon-service-Monitor -->
+    <g id="icon-monitor"><defs><radialGradient id="monitor-ref0" cx="5.72" cy="7.45" r="8.42" gradientTransform="translate(3.23 1.51) scale(1.01 1.01)" gradientUnits="userSpaceOnUse"><stop offset="0.18" stop-color="#5ea0ef" /><stop offset="0.56" stop-color="#5c9fee" /><stop offset="0.69" stop-color="#559ced" /><stop offset="0.78" stop-color="#4a97e9" /><stop offset="0.86" stop-color="#3990e4" /><stop offset="0.93" stop-color="#2387de" /><stop offset="0.99" stop-color="#087bd6" /><stop offset="1" stop-color="#0078d4" /></radialGradient><radialGradient id="monitor-ref1" cx="28.18" cy="202.29" r="2.7" gradientTransform="translate(-17.77 -185.01) scale(0.95)" gradientUnits="userSpaceOnUse"><stop offset="0.19" stop-color="#8c8e90" /><stop offset="0.35" stop-color="#848688" /><stop offset="0.6" stop-color="#6e7071" /><stop offset="0.91" stop-color="#4a4b4c" /><stop offset="1" stop-color="#3e3f3f" /></radialGradient></defs><ellipse cx="9" cy="9" rx="8.5" ry="8.47" fill="url(#monitor-ref0)" /><ellipse cx="9" cy="9" rx="7.4" ry="7.37" fill="#fff" /><path d="M2.72,9.44a6.24,6.24,0,0,0,1.82,4l2-2a3.53,3.53,0,0,1-1-2Z" fill="#9cebff" /><path d="M13.13,4.27A6.25,6.25,0,0,0,9.44,2.74V5.53a3.41,3.41,0,0,1,1.71.7Z" fill="#32bedd" /><path d="M4.87,4.27l2,2a3.41,3.41,0,0,1,1.71-.7V2.74A6.25,6.25,0,0,0,4.87,4.27Z" fill="#32bedd" /><path d="M11.78,6.85a3.6,3.6,0,0,1,.71,1.71h2.79a6.16,6.16,0,0,0-1.53-3.67Z" fill="#32bedd" /><path d="M6.22,6.85l-2-2A6.16,6.16,0,0,0,2.72,8.56H5.51A3.6,3.6,0,0,1,6.22,6.85Z" fill="#50e6ff" /><path d="M14.14,7a.45.45,0,0,0-.57-.25L9.45,8.41l.32.81,4.12-1.63A.44.44,0,0,0,14.14,7Z" fill="#f04049" /><ellipse cx="9" cy="9" rx="1.2" ry="1.2" fill="url(#monitor-ref1)" /></g>
+    <!-- Arch_AWS-Cost-Explorer_64 -->
+    <g id="icon-ce">
+          <g id="ce-ref0" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+              <g id="ce-ref1" fill="#7AA116">
+                  <rect id="ce-ref2" x="0" y="0" width="80" height="80"></rect>
+              </g>
+              <path d="M50.406,55.813 C47.425,55.813 45,53.388 45,50.406 C45,47.425 47.425,45 50.406,45 C53.387,45 55.812,47.425 55.812,50.406 C55.812,53.388 53.387,55.813 50.406,55.813 L50.406,55.813 Z M50.406,43 C46.322,43 43,46.322 43,50.406 C43,54.49 46.322,57.813 50.406,57.813 C54.49,57.813 57.812,54.49 57.812,50.406 C57.812,46.322 54.49,43 50.406,43 L50.406,43 Z M65.707,64.114 C65.284,64.582 64.554,64.62 64.087,64.199 L58.102,58.8 C58.665,58.284 59.176,57.713 59.626,57.094 L65.621,62.494 C66.09,62.918 66.128,63.646 65.707,64.114 L65.707,64.114 Z M41,50.406 C41,45.22 45.219,41 50.406,41 C55.593,41 59.812,45.22 59.812,50.406 C59.812,55.593 55.593,59.813 50.406,59.813 C45.219,59.813 41,55.593 41,50.406 L41,50.406 Z M66.961,61.009 L60.672,55.345 C61.395,53.848 61.812,52.177 61.812,50.406 C61.812,44.117 56.695,39 50.406,39 C44.117,39 39,44.117 39,50.406 C39,56.696 44.117,61.813 50.406,61.813 C52.643,61.813 54.725,61.156 56.488,60.039 L62.749,65.686 C63.349,66.225 64.101,66.49 64.851,66.49 C65.713,66.49 66.572,66.14 67.193,65.452 C68.349,64.164 68.246,62.171 66.961,61.009 L66.961,61.009 Z M19,40.888 C20.116,40.641 21.103,39.982 21.826,39.105 L27.408,43.092 C27.146,43.687 27,44.333 27,45 C27,47.323 28.778,49.396 31,49.888 L31,64 L19,64 L19,40.888 Z M15,36 C15,34.454 16.458,32.991 18,32.991 C19.542,32.991 21,34.454 21,36 C21,37.542 19.542,39 18,39 C16.458,39 15,37.542 15,36 L15,36 Z M32,42 C33.542,42 35,43.458 35,45 C35,46.542 33.542,48 32,48 C30.458,48 29,46.542 29,45 C29,43.458 30.458,42 32,42 L32,42 Z M46,23 C47.542,23 49,24.458 49,26 C49,27.542 47.542,29 46,29 C44.458,29 43,27.542 43,26 C43,24.458 44.458,23 46,23 L46,23 Z M61,17 C62.542,17 64,18.458 64,20 C64,21.542 62.542,23 61,23 C59.458,23 58,21.542 58,20 C58,18.458 59.458,17 61,17 L61,17 Z M33,49.888 C35.221,49.396 37,47.323 37,45 C37,43.999 36.67,43.044 36.116,42.243 L44.635,30.769 C44.758,30.807 44.875,30.86 45,30.888 L45,37 L47,37 L47,30.888 C49.221,30.396 51,28.323 51,26 C51,25.866 50.968,25.737 50.957,25.605 L56.654,22.349 C57.364,23.605 58.582,24.574 60,24.888 L60,40 L62,40 L62,24.888 C64.221,24.396 66,22.323 66,20 C66,17.677 64.221,15.605 62,15.112 L62,13 L60,13 L60,15.112 C57.778,15.605 56,17.677 56,20 C56,20.134 56.031,20.263 56.043,20.396 L50.345,23.651 C49.635,22.395 48.418,21.426 47,21.112 L47,13 L45,13 L45,21.112 C42.778,21.605 41,23.677 41,26 C41,27.494 41.749,28.867 42.864,29.801 L34.671,40.834 C34.162,40.498 33.599,40.245 33,40.112 L33,13 L31,13 L31,40.112 C30.076,40.317 29.231,40.798 28.556,41.455 L22.781,37.329 C22.909,36.9 23,36.459 23,36 C23,33.672 21.221,31.597 19,31.104 L19,13 L17,13 L17,31.104 C14.778,31.597 13,33.672 13,36 C13,38.323 14.778,40.396 17,40.888 L17,66 L52,66 L52,64 L33,64 L33,49.888 Z" id="ce-ref3" fill="#FFFFFF"></path>
+          </g></g>
+    <!-- 10019-icon-service-Cost-Management -->
+    <g id="icon-cost"><defs><linearGradient id="cost-ref0" x1="9" y1="1.48" x2="9" y2="17.07" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#76bc2d" /><stop offset="0.32" stop-color="#73b82c" /><stop offset="0.65" stop-color="#6cab29" /><stop offset="0.99" stop-color="#5e9724" /><stop offset="1" stop-color="#5e9624" /></linearGradient><linearGradient id="cost-ref1" x1="6.13" y1="9.28" x2="11.87" y2="9.28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#fff" /></linearGradient></defs><path d="M12.35,1.48H5.65a2,2,0,0,0-1.73,1L.58,8.28a2,2,0,0,0,0,2l3.34,5.79a2,2,0,0,0,1.73,1h6.7a2,2,0,0,0,1.73-1l3.34-5.79a2,2,0,0,0,0-2l-3.34-5.8A2,2,0,0,0,12.35,1.48Z" fill="url(#cost-ref0)" /><path d="M9.07,4.81A.82.82,0,0,1,8.25,4,.82.82,0,0,1,9.89,4,.82.82,0,0,1,9.07,4.81Zm-.82,9.75a.82.82,0,1,0,1.64,0,.82.82,0,0,0-1.64,0Zm.84-2.7A1.5,1.5,0,0,1,7.58,11l-1.45.28A2.68,2.68,0,0,0,9,13c1.69,0,2.91-.89,2.91-2.13a2.07,2.07,0,0,0-1.12-2A13,13,0,0,0,9,8.33c-.67-.16-1.1-.53-1.1-1A1,1,0,0,1,9,6.46a1.4,1.4,0,0,1,1.29.69l1.25-.4A2.56,2.56,0,0,0,9,5.45c-1.18,0-2.55.52-2.55,2,0,1.81,1.11,2.17,2.69,2.48.37.07,1.23.32,1.23,1C10.33,11.31,10,11.86,9.09,11.86Z" opacity="0.9" fill="url(#cost-ref1)" /></g>
+  </defs>
+  <rect width="1120" height="898" fill="#F3F7FC"/>
+  <g id="heading">
+    <rect x="0" y="0" width="1120" height="78" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+    <g transform="translate(27 20)" stroke-width="3.45" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#2468D9" d="M11 30a9 9 0 0 1-1-18 13 13 0 0 1 25.1 1.8A8.4 8.4 0 0 1 33 30h-5"/><path stroke="#0085B2" d="M3 23h11l4-9 5 18 4-12 2 3h11"/></g>
+    <text x="82" y="49" fill="#132943" font-size="29" font-weight="700" text-anchor="start" letter-spacing="-0.7">CloudPulse</text>
+    <path d="M258 24v30" stroke="#CEDCEB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="283" y="49" fill="#132943" font-size="28" font-weight="700" text-anchor="start" letter-spacing="-0.5">Data flow</text>
+    <path transform="translate(847.5 26.5) scale(1.041667)" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M12 6v6l4 2" stroke="#00776E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="882" y="46" fill="#00776E" font-size="18" font-weight="700" text-anchor="start">UTC days  ·  USD costs</text>
+    <path d="M0 78H1120" stroke="#CEDCEB" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="stages">
+    <path d="M49 133V716" stroke="#C9D8EB" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="49" cy="136" r="21" fill="#2058BF"/>
+    <text x="49" y="143" fill="#FFFFFF" font-size="21" font-weight="700" text-anchor="middle">1</text>
+    <text x="84" y="144" fill="#132943" font-size="22" font-weight="700" text-anchor="start">Collect</text>
+    <text x="84" y="174" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">Scheduled</text>
+    <text x="84" y="197" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">or admin run</text>
+    <circle cx="49" cy="354" r="21" fill="#2058BF"/>
+    <text x="49" y="361" fill="#FFFFFF" font-size="21" font-weight="700" text-anchor="middle">2</text>
+    <text x="84" y="362" fill="#132943" font-size="22" font-weight="700" text-anchor="start">Normalize</text>
+    <text x="84" y="392" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">One provider</text>
+    <text x="84" y="415" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">at a time</text>
+    <circle cx="49" cy="533" r="21" fill="#2058BF"/>
+    <text x="49" y="540" fill="#FFFFFF" font-size="21" font-weight="700" text-anchor="middle">3</text>
+    <text x="84" y="541" fill="#132943" font-size="22" font-weight="700" text-anchor="start">Store</text>
+    <text x="84" y="571" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">Isolate demo</text>
+    <text x="84" y="594" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">and live data</text>
+    <circle cx="49" cy="729" r="21" fill="#2058BF"/>
+    <text x="49" y="736" fill="#FFFFFF" font-size="21" font-weight="700" text-anchor="middle">4</text>
+    <text x="84" y="737" fill="#132943" font-size="22" font-weight="700" text-anchor="start">Deliver</text>
+    <text x="84" y="767" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">Read from</text>
+    <text x="84" y="790" fill="#425974" font-size="17.5" font-weight="400" text-anchor="start">stored data</text>
+  </g>
+
+  <g id="source-inventory">
+    <rect x="214" y="106" width="284" height="164" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <text x="238" y="143" fill="#132943" font-size="23" font-weight="700" text-anchor="start">Inventory</text>
+    <use xlink:href="#icon-ec2" transform="translate(239 163) scale(0.45)"/>
+    <text x="293" y="188" fill="#425974" font-size="19" font-weight="400" text-anchor="start">Amazon EC2</text>
+    <use xlink:href="#icon-vm" transform="translate(239 212) scale(2)"/>
+    <text x="293" y="237" fill="#425974" font-size="19" font-weight="400" text-anchor="start">Azure VMs</text>
+    <path d="M356 270V318" stroke="#466989" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#466989" transform="translate(356 323) rotate(0)"/>
+  </g>
+
+  <g id="source-metrics">
+    <rect x="512" y="106" width="284" height="164" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <text x="536" y="143" fill="#132943" font-size="23" font-weight="700" text-anchor="start">Metrics</text>
+    <use xlink:href="#icon-cw" transform="translate(537 163) scale(0.45)"/>
+    <text x="591" y="188" fill="#425974" font-size="19" font-weight="400" text-anchor="start">CloudWatch</text>
+    <use xlink:href="#icon-monitor" transform="translate(537 212) scale(2)"/>
+    <text x="591" y="237" fill="#425974" font-size="19" font-weight="400" text-anchor="start">Azure Monitor</text>
+    <path d="M654 270V318" stroke="#466989" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#466989" transform="translate(654 323) rotate(0)"/>
+  </g>
+
+  <g id="source-billing">
+    <rect x="810" y="106" width="284" height="164" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <text x="834" y="143" fill="#132943" font-size="23" font-weight="700" text-anchor="start">Billing</text>
+    <use xlink:href="#icon-ce" transform="translate(835 163) scale(0.45)"/>
+    <text x="889" y="188" fill="#425974" font-size="19" font-weight="400" text-anchor="start">Cost Explorer</text>
+    <use xlink:href="#icon-cost" transform="translate(835 212) scale(2)"/>
+    <text x="889" y="237" fill="#425974" font-size="19" font-weight="400" text-anchor="start">Cost Management</text>
+    <path d="M952 270V318" stroke="#466989" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#466989" transform="translate(952 323) rotate(0)"/>
+  </g>
+
+  <g id="normalize">
+    <rect x="214" y="324" width="582" height="128" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <path transform="translate(235.5 345.5) scale(1.125)" d="M2 12h5l3-9 4 18 3-9h5" stroke="#2058BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="274" y="367" fill="#132943" font-size="21" font-weight="700" text-anchor="start">Resource snapshots and samples</text>
+    <text x="236" y="401" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">Match resource IDs and record UTC timestamps.</text>
+    <text x="236" y="427" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">Keep missing measurements empty.</text>
+    <path d="M505 452V497" stroke="#466989" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#466989" transform="translate(505 502) rotate(0)"/>
+    <rect x="810" y="324" width="284" height="128" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <path transform="translate(831.5 345.5) scale(1.125)" d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22ZM9 7h6M9 11h6M9 15h3" stroke="#2058BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="870" y="367" fill="#132943" font-size="21" font-weight="700" text-anchor="start">Daily charges</text>
+    <text x="832" y="401" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">Check currency. Group by</text>
+    <text x="832" y="427" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">day, service and resource.</text>
+    <path d="M952 452V497" stroke="#466989" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#466989" transform="translate(952 502) rotate(0)"/>
+  </g>
+
+  <g id="storage">
+    <rect x="214" y="503" width="880" height="122" rx="14" fill="#112D50" stroke="none" stroke-width="1.5"/>
+    <path transform="translate(236 525) scale(1.416667)" d="M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0" stroke="#6AD8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="286" y="550" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="start">PostgreSQL</text>
+    <text x="1070" y="549" fill="#B9E0FF" font-size="18" font-weight="700" text-anchor="end">One transaction per provider</text>
+    <text x="239" y="591" fill="#E5F1FF" font-size="19.5" font-weight="400" text-anchor="start">Keep prior data when a read fails and record a warning for that provider.</text>
+  </g>
+
+  <g id="delivery-rules">
+    <path d="M356 625V693" stroke="#00776E" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#00776E" transform="translate(356 698) rotate(0)"/>
+    <rect x="214" y="699" width="284" height="172" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <path transform="translate(236.5 722.5) scale(1.208333)" d="M3 3v17h18 M7 15l4-5 4 2 6-8 M16 4h5v5" stroke="#00776E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="279" y="745" fill="#132943" font-size="23" font-weight="700" text-anchor="start">Dashboard</text>
+    <text x="237" y="781" fill="#00776E" font-size="18" font-weight="700" text-anchor="start">On request</text>
+    <text x="237" y="817" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">Analyze trends and</text>
+    <text x="237" y="843" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">show recommendations.</text>
+  </g>
+
+  <g id="delivery-report">
+    <path d="M654 625V693" stroke="#00776E" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#00776E" transform="translate(654 698) rotate(0)"/>
+    <rect x="512" y="699" width="284" height="172" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <path transform="translate(534.5 722.5) scale(1.208333)" d="M5 2h10l5 5v15H5ZM14 2v6h6M9 17v-3M12.5 17v-6M16 17v-4" stroke="#00776E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="577" y="745" fill="#132943" font-size="23" font-weight="700" text-anchor="start">Reports</text>
+    <text x="535" y="781" fill="#00776E" font-size="18" font-weight="700" text-anchor="start">On schedule</text>
+    <text x="535" y="817" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">Save snapshots for</text>
+    <text x="535" y="843" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">PDF and CSV exports.</text>
+  </g>
+
+  <g id="delivery-bell">
+    <path d="M952 625V693" stroke="#00776E" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 -9 0 1 6 -9Z" fill="#00776E" transform="translate(952 698) rotate(0)"/>
+    <rect x="810" y="699" width="284" height="172" rx="14" fill="#FFFFFF" stroke="#CEDCEB" stroke-width="1.5"/>
+    <path transform="translate(832.5 722.5) scale(1.208333)" d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5ZM10 21q2 2 4 0M12 2v1" stroke="#00776E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="875" y="745" fill="#132943" font-size="23" font-weight="700" text-anchor="start">Alerts</text>
+    <text x="833" y="781" fill="#00776E" font-size="18" font-weight="700" text-anchor="start">After collection</text>
+    <text x="833" y="817" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">Flag changes and send</text>
+    <text x="833" y="843" fill="#425974" font-size="18.5" font-weight="400" text-anchor="start">optional email in live mode.</text>
+  </g>
+
+</svg>

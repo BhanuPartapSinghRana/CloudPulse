@@ -4,7 +4,7 @@
 
 **A read-only AWS and Microsoft Azure monitoring and FinOps console.** CloudPulse combines inventory, resource utilization, billing, budgets and evidence-based optimization reviews in a single workspace.
 
-[Quick start](#quick-start) · [Dashboard](#dashboard) · [Architecture](docs/architecture.md) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+[Quick start](#quick-start) · [Dashboard](#dashboard) · [Architecture](#architecture) · [Data flow](#data-flow) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
 
 ## Dashboard
 
@@ -89,19 +89,19 @@ On Linux or macOS run the two npm commands using `npm`, then `BUILD_TARGET=local
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Browser[React console] --> API[FastAPI]
-    API --> DB[(PostgreSQL)]
-    Jobs[Scheduler] --> Adapters[AWS and Azure readers or demo]
-    Adapters --> DB
-    DB --> Rules[FinOps and alert rules]
-    Rules --> API
-    Rules --> Reports[CSV and PDF snapshots]
-    Rules --> SMTP[Optional email]
-    DB --> Views[Aggregate views]
-    Views --> Grafana
-```
+In live mode, CloudPulse reads from an AWS account, an Azure subscription or both. Cloud credentials stay in the backend. The arrows show how data moves between cloud services, the Docker Compose stack and its clients.
+
+![AWS and Azure services supply data to FastAPI. The React console uses the API, PostgreSQL exposes read-only views to Grafana, and live alerts can go to an email relay.](docs/diagrams/cloud-architecture.svg)
+
+### Data flow
+
+The scheduler or an administrator starts collection. CloudPulse commits each provider's data separately, so a failed AWS read can leave the previous AWS snapshot in place while Azure updates. Refreshing the dashboard queries stored data without making another cloud API call.
+
+![CloudPulse normalizes inventory and metrics into UTC samples, groups daily USD charges, and stores them in PostgreSQL for dashboard analysis, scheduled reports and alerts.](docs/diagrams/data-flow.svg)
+
+Both diagrams use [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) and [Microsoft Azure Architecture Icons](https://learn.microsoft.com/en-us/azure/architecture/icons/).
+
+### Components
 
 | Component | Implementation |
 |---|---|
