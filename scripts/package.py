@@ -31,6 +31,7 @@ patterns = (
     "ops/**/*.yaml",
     "ops/*.sql",
     "docs/*.md",
+    "docs/cloudpulse-banner.webp",
     "docs/badges/*.svg",
     "docs/badges/README.md",
     "docs/diagrams/cloud-architecture.svg",

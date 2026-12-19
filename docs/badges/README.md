@@ -1,4 +1,6 @@
-# CloudPulse badge artwork
+# CloudPulse banner and badge artwork
+
+The [README banner](../cloudpulse-banner.webp) combines the [CloudPulse logo](../../frontend/public/pulse.svg) and the AWS and Microsoft Azure marks from the badges below with a custom, AI-generated glass cloud illustration.
 
 The README uses self-contained SVG badges. Each badge includes a text label or a wordmark, an accessible title and a link in the README to the relevant CloudPulse code or guide.
 
