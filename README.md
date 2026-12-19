@@ -1,4 +1,4 @@
-# <a name="-cloudpulse"></a>![CloudPulse — Multi-cloud monitoring and FinOps for AWS and Microsoft Azure](docs/cloudpulse-banner.webp)
+<h1 id="-cloudpulse"><img src="docs/cloudpulse-banner.webp" alt="CloudPulse — Multi-cloud monitoring and FinOps for AWS and Microsoft Azure"></h1>
 
 [![CloudPulse checks on main](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml?query=branch%3Amain)
 
