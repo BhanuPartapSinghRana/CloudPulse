@@ -2,7 +2,9 @@
 
 [![CloudPulse checks on main](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml?query=branch%3Amain)
 
-**A read-only AWS and Microsoft Azure monitoring and FinOps console.** CloudPulse combines inventory, resource utilization, billing, budgets and evidence-based optimization reviews in a single workspace.
+**CloudPulse is a read-only monitoring and FinOps dashboard for AWS and Microsoft Azure.** Compare spending, investigate resource health and review the evidence behind each optimization recommendation.
+
+[Run the local demo](#quick-start) · [Explore the architecture](#architecture) · [Read the API reference](docs/api.md)
 
 [![AWS](docs/badges/aws.svg)](docs/cloud-integration.md#aws)
 [![Microsoft Azure](docs/badges/azure.svg)](docs/cloud-integration.md#microsoft-azure)
@@ -22,23 +24,23 @@
 |---|---|
 | **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Roadmap](#roadmap) |
 | **Screenshots** | [Overview](#dashboard-overview) · [Cost analytics](#cost-analytics) · [Resource inventory](#resource-inventory) · [Optimization](#optimization) |
-| **Getting started** | [Quick start](#quick-start) · [What to try](#what-to-try) · [Native development without Docker](#native-development-without-docker) |
-| **Design** | [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack) · [Project Structure](#project-structure) |
-| **Administration** | [Roles and administration](#roles-and-administration) · [Configuration](#configuration) · [Reports and coverage](#reports-and-coverage) |
-| **Delivery** | [Tests and delivery pipeline](#tests-and-delivery-pipeline) · [Troubleshooting and cleanup](#troubleshooting-and-cleanup) · [Deployment boundary](#deployment-boundary) |
+| **Getting started** | [Quick Start](#quick-start) · [What to Try](#what-to-try) · [Native Development without Docker](#native-development-without-docker) |
+| **Design** | [Architecture](#architecture) · [Data Flow](#data-flow) · [Technology Stack](#technology-stack) · [Project Structure](#project-structure) |
+| **Administration** | [Roles and Administration](#roles-and-administration) · [Configuration](#configuration) · [Reports and Coverage](#reports-and-coverage) |
+| **Delivery** | [Tests and Delivery Pipeline](#tests-and-delivery-pipeline) · [Troubleshooting and Cleanup](#troubleshooting-and-cleanup) · [Deployment Boundary](#deployment-boundary) |
 | **Guides** | [Cloud setup and costs](docs/cloud-integration.md) · [API reference](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md) |
-| **Community** | [Contributing](#contributing) · [Acknowledgements](#acknowledgements) · [Author and Contact](#author-and-contact) · [License](#license) |
+| **Community** | [Contributing](#contributing) · [Acknowledgements](#acknowledgements) · [Author and Contact](#author-and-contact) · [License](#license) · [Footer](#footer) |
 
 ## Dashboard
 
-This 23-second tour uses **synthetic demo data**. Compare daily AWS and Azure spending, explore costs by service, then inspect the evidence behind an idle VM recommendation.
+This 23-second tour and all screenshots use **synthetic demo data**. Compare daily AWS and Azure spending, explore costs by service, then inspect the evidence behind an idle VM recommendation.
 
 ![CloudPulse demo comparing AWS and Azure costs, highlighting EC2 and Virtual Machines spending, and reviewing CPU history and a savings estimate for an idle EC2 instance](docs/screenshots/cloudpulse-demo.gif)
 
 <details id="dashboard-overview">
 <summary><strong>Overview</strong> · View a still image of the dashboard</summary>
 
-The overview shows 30 days of spending alongside resource health and optimization findings. All screenshots use synthetic data. Savings estimates represent a 30-day upper bound.
+The overview shows 30 days of spending alongside resource health and optimization findings. Savings estimates represent a 30-day upper bound.
 
 ![CloudPulse in dark mode showing daily AWS and Azure costs, spending by service, CPU usage and optimization findings](docs/screenshots/overview.png)
 
@@ -107,58 +109,76 @@ Open a finding to inspect the evidence behind it. A dash in the savings column m
     <td width="50%" align="center" valign="top">
       <a href="#reports-and-coverage" title="See report schedules and coverage"><img src="docs/features/reports.svg" width="36" height="36" alt="See report schedules and coverage"></a><br>
       <strong>Scheduled reports</strong><br>
-      Download daily inventory, weekly utilization and monthly cost reports as PDF or CSV.
+      Download inventory, utilization, cost and recommendation reports as PDF or CSV.
     </td>
   </tr>
 </table>
 
 [Five-minute demo](docs/walkthrough.md#five-minute-tour) · [Recommendation rules](docs/schema.md#decision-rules) · [Access by role](#roles-and-administration)
 
-## Quick start
+## Quick Start
 
-The default demo needs no provider credentials and makes no cloud or SMTP requests. Recommendations are advisory. No monitoring code applies changes to cloud infrastructure. The separate Terraform examples are disabled by default.
+The demo runs locally with **synthetic data**. It requires no AWS or Azure credentials and makes no cloud API or SMTP requests. All recommendations are advisory. The optional Terraform examples are disabled by default.
 
-Install Docker with the Compose plugin and Python 3.12 or newer. From this directory run the following commands. On Windows, use `python` or `py -3.12`.
+Use Docker with the Compose plugin and Python 3.12. Run the commands from the repository root. If you already have a `.env` file, confirm `CLOUDPULSE_MODE=demo` first. If `python` is unavailable, use `py -3.12` on Windows or `python3.12` on macOS and Linux.
 
 ```sh
 python scripts/configure.py
 docker compose up --build -d --wait
 docker compose ps
+python scripts/smoke.py
 ```
 
-The setup script writes randomized local credentials to a private, ignored `.env` file once. It preserves an existing file. Do not commit it, print its contents in CI, or share a resolved Compose configuration. Use a fresh checkout for each environment. The first build downloads dependencies and container images.
+Open the [dashboard](http://127.0.0.1:8080) and look for **Demo · Synthetic data**. The smoke test checks inventory, billing totals, report downloads and Grafana’s connection to PostgreSQL.
 
-Run `python scripts/smoke.py` to verify the demo, including a Grafana datasource health check. The script uses the generated Grafana credential on loopback only. After rotating it, update your private environment accordingly. The table uses default ports. If port 3000 is occupied, set `GRAFANA_PORT=3301` in `.env` before startup and open the [alternate Grafana address](http://127.0.0.1:3301/d/cloudpulse).
-
-| Service | Local address | Access |
+| Service | Default address | Access |
 |---|---|---|
-| CloudPulse | [Dashboard](http://127.0.0.1:8080) | Guest analyst in demo. Use the account menu for administrator sign-in |
-| API | [Swagger UI](http://127.0.0.1:8080/docs) · [Health](http://127.0.0.1:8080/api/health) | Same-origin session cookie in live mode |
-| Grafana | [Cloud operations](http://127.0.0.1:3000/d/cloudpulse) | User `admin` and generated `GRAFANA_PASSWORD` in local `.env` |
-| PostgreSQL | Internal address `db:5432` | Isolated Compose network. No host database port |
+| CloudPulse | [Dashboard](http://127.0.0.1:8080) | The demo opens as **Demo Analyst**. Sign in through the account menu to use another role. |
+| API | [Swagger UI](http://127.0.0.1:8080/docs) · [Health](http://127.0.0.1:8080/api/health) | Health is public. Protected endpoints use the browser session in live mode. |
+| Grafana | [Cloud operations](http://127.0.0.1:3000/d/cloudpulse) | Sign in as `admin` with `GRAFANA_PASSWORD` from the local `.env` file. |
+| PostgreSQL | `db:5432` | Accessible only within the Compose network. |
 
-The admin name is `ADMIN_USER` and the bootstrap password is `ADMIN_PASSWORD` in `.env`. Rotate through the CLI. Changing the bootstrap environment value alone does not reset a stored password. PostgreSQL and Grafana initialization credentials also apply at first creation of their volumes. The default host bindings are loopback only. Set `CLOUDPULSE_PORT` and `GRAFANA_PORT` in `.env` if a port is occupied.
+**Credentials and ports**
 
-**Lower-memory Docker build** — Compile on the host first with Node.js 24. This avoids compiling TypeScript while Docker installs Python packages. Use only your own trusted, freshly built bundle.
+- The [setup script](scripts/configure.py) creates a private `.env` from [the template](.env.example) and generates random passwords. Git ignores this file, and the script preserves it on subsequent runs. Use a separate checkout for each environment. Never share `.env` or resolved Compose output.
+- CloudPulse uses `ADMIN_USER` and `ADMIN_PASSWORD` to create the initial administrator. Use the [account CLI](#roles-and-administration) to rotate a stored password. Changing `.env` alone cannot reset existing PostgreSQL or Grafana passwords. Keep `GRAFANA_PASSWORD` current for the smoke test.
+- The dashboard and Grafana bind to loopback. To avoid a port conflict, set `CLOUDPULSE_PORT` or `GRAFANA_PORT` in `.env` before startup. For example, `GRAFANA_PORT=3301` moves [Grafana to port 3301](http://127.0.0.1:3301/d/cloudpulse).
+
+<details>
+<summary><strong>Optional build for low-memory machines</strong></summary>
+
+After running the setup script, use Node.js 24 to build the dashboard on the host. This keeps TypeScript compilation separate from the Docker build. Use a fresh build from trusted source.
+
+**Windows PowerShell**
 
 ```powershell
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
 $env:BUILD_TARGET = "local"
-docker compose up -d --build --wait
+docker compose up --build -d --wait
 Remove-Item Env:BUILD_TARGET
 ```
 
-On Linux or macOS run the two npm commands using `npm`, then `BUILD_TARGET=local docker compose up -d --build --wait`. The default `standard` target builds both stages from source.
+**macOS and Linux**
 
-## What to try
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run build
+BUILD_TARGET=local docker compose up --build -d --wait
+```
+
+Run `python scripts/smoke.py` once the stack is ready. The default `standard` target builds the dashboard inside Docker.
+
+</details>
+
+## What to Try
 
 1. In **Overview**, choose a provider and a period. Toggle either trend line or switch between daily and weekly buckets.
-2. In **Resources**, sort by CPU or cost and inspect an asset. Compare current measurements with the sampled mean and peak. Use Ctrl+K to search.
-3. In **Cost analytics**, compare providers, services, resources and months. The budget and forecast always refer to the current UTC month across providers.
-4. Inspect **Optimization** evidence. A missing price remains blank. A savings ceiling assumes the observed charge could be avoided entirely. Verify all actions independently.
+2. In **Resources**, sort by CPU or cost and inspect an asset. Compare current measurements with the sampled mean and peak. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>⌘</kbd>+<kbd>K</kbd> to search.
+3. In **Cost analytics**, compare providers, services, resources and months. The budget covers the current UTC month across providers. A forecast appears once all enabled providers have reported charges for every complete day of the month.
+4. Open a finding in **Optimization**. A dash means no savings estimate is available. The 30-day ceiling assumes you could avoid all attributable charges. Review the evidence with the resource owner before acting.
 5. Open **Alerts** to mark notifications read. View **Reports** for scheduled snapshots or use **Export** for the current selection. Test light and dark themes and responsive navigation.
-6. In **Settings**, review connection timestamps, thresholds and tag requirements. Only admins can initiate collection. The refresh icon reloads stored data without calling billing APIs.
+6. In **Settings**, review connection timestamps, thresholds and tag requirements. Only administrators can use **Collect now**. The refresh icon reloads stored data without calling billing APIs.
 
 [Step-by-step walkthrough and interview talking points](docs/walkthrough.md)
 
@@ -170,7 +190,7 @@ In live mode, CloudPulse reads from an AWS account, an Azure subscription or bot
 
 ![AWS and Azure services supply data to FastAPI. The React console uses the API, PostgreSQL exposes read-only views to Grafana, and live alerts can go to an email relay.](docs/diagrams/cloud-architecture.svg)
 
-### Data flow
+### Data Flow
 
 The scheduler or an administrator starts collection. CloudPulse commits each provider's data separately, so a failed AWS read can leave the previous AWS snapshot in place while Azure updates. Refreshing the dashboard queries stored data without making another cloud API call.
 
@@ -178,20 +198,20 @@ The scheduler or an administrator starts collection. CloudPulse commits each pro
 
 Both diagrams use [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) and [Microsoft Azure Architecture Icons](https://learn.microsoft.com/en-us/azure/architecture/icons/).
 
-## Technology stack
+## Technology Stack
 
 | Component | Implementation |
 |---|---|
-| Dashboard | React, TypeScript, Recharts, Lucide and locally bundled Inter. Vite builds the console on Node.js 24. |
+| Dashboard | React, TypeScript, Recharts, Lucide, locally bundled Inter and Vite on Node.js 24 |
 | Application | Python 3.12, FastAPI, SQLAlchemy, Argon2, opaque sessions, role checks and ReportLab |
-| AWS inventory | boto3 for EC2, EBS, Elastic IPs, S3 and RDS |
+| AWS inventory | Boto3 for EC2, EBS, Elastic IPs, S3 and RDS |
 | Azure inventory | Azure Identity and Azure Resource Manager REST APIs for VMs, disks, public IPs, storage accounts and resource groups |
 | Metrics | [![Amazon CloudWatch](docs/badges/cloudwatch.svg)](backend/app/providers/aws.py) [![Azure Monitor](docs/badges/azure-monitor.svg)](backend/app/providers/azure.py) |
 | Billing | [![AWS Cost Explorer](docs/badges/cost-explorer.svg)](backend/app/providers/aws.py) [![Azure Cost Management](docs/badges/cost-management.svg)](backend/app/providers/azure.py) |
 | Data | PostgreSQL 16 in Compose, optional SQLite for native development |
 | Operations | Docker Compose, Grafana provisioning, opt-in Terraform, GitHub Actions |
 
-Read the [architecture plan and data flow](docs/architecture.md), [schema and decision rules](docs/schema.md) and [API reference](docs/api.md). One organization and one fixed account/subscription combination are supported per database. Keep one API worker because scheduling and the collection lock are in process.
+Read the [architecture plan and data flow](docs/architecture.md), [schema and decision rules](docs/schema.md) and [API reference](docs/api.md).
 
 ## Project Structure
 
@@ -241,9 +261,11 @@ CloudPulse/
 
 [↑ Back to contents](#table-of-contents)
 
-## Native development without Docker
+## Native Development without Docker
 
-Use Python 3.12 and Node 24 for parity with the tested setup. The backend reads `.env` from the project when present. For a clean, synthetic run leave `CLOUDPULSE_MODE=demo` and `DATABASE_URL` unset. This path stores `backend/cloudpulse.db` and serves the production UI at [port 8000](http://127.0.0.1:8000) after a build.
+Use Python 3.12 and Node.js 24. Start at the repository root and choose the commands for your operating system. The API loads the project’s `.env` if present. For a local demo, keep `CLOUDPULSE_MODE=demo` (the default) and leave `DATABASE_URL` unset in both the environment and `.env`.
+
+**Windows PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
@@ -253,6 +275,8 @@ npm.cmd --prefix frontend run build
 Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+**macOS and Linux**
 
 ```sh
 python3.12 -m venv .venv
@@ -264,9 +288,12 @@ cd backend
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-For hot reload, leave the API running and start `npm --prefix frontend run dev` from the root in another terminal. Open the Vite URL. Its `/api` proxy targets port 8000. For a native PostgreSQL connection supply a `postgresql+psycopg://` SQLAlchemy URL through the environment or a secret manager. Leave `GRAFANA_VIEWS` off unless the observability schema and grants from [init.sql](ops/init.sql) are installed.
+Open the [native dashboard](http://127.0.0.1:8000). The API serves the compiled UI and stores demo data in `backend/cloudpulse.db` using SQLite.
 
-## Roles and administration
+- **Hot reload** — Keep the API running. From the repository root in a second terminal, run `npm --prefix frontend run dev` (use `npm.cmd` in PowerShell). Open the URL that Vite prints. Vite proxies `/api` to port 8000.
+- **PostgreSQL** — To replace SQLite, set `DATABASE_URL` to a `postgresql+psycopg://` connection string through the environment or a secret manager. Enable `GRAFANA_VIEWS` only after installing the schema and grants from [init.sql](ops/init.sql).
+
+## Roles and Administration
 
 | Permission | Viewer | Analyst | Admin |
 |---|---|---|---|
@@ -276,63 +303,120 @@ For hot reload, leave the API running and start `npm --prefix frontend run dev` 
 | Request collection | No | No | Yes |
 | Modify monitored cloud resources | No | No | No |
 
-Create or update a user in Compose using `docker compose exec api python -m app.auth alice viewer`. The CLI securely prompts for a password of at least 14 characters and revokes the user's existing sessions. Use `analyst` or `admin` as appropriate. In native development run `python -m app.auth alice viewer` from `backend` in the activated virtual environment.
+To create or update an account, replace `alice` with the username and choose `viewer`, `analyst` or `admin`. The CLI prompts for a password of at least 14 characters and revokes the user’s existing sessions.
+
+| Environment | Command |
+|---|---|
+| Docker Compose, from the repository root | `docker compose exec api python -m app.auth alice viewer` |
+| Native PowerShell, from `backend/` | `..\.venv\Scripts\python.exe -m app.auth alice viewer` |
+| Native macOS or Linux, from `backend/` with the virtual environment active | `python -m app.auth alice viewer` |
 
 ## Configuration
 
-| Setting | Default or meaning |
+Start with the [environment template](.env.example). The API reads these settings at startup.
+
+| Setting | Default and behavior |
 |---|---|
-| CLOUDPULSE_MODE | `demo` or explicit `live` |
-| LIVE_PROVIDERS | Empty until enabled. Comma-separated `AWS,Azure` in live mode |
-| AWS_REGIONS / AWS_RESOURCE_COSTS | `us-east-1` / `false`. Optional EC2 billing detail |
-| AZURE_SUBSCRIPTION_ID | Required for Azure live mode |
-| COLLECTION_MINUTES | 60, minimum 5. The demo changes by UTC day |
-| REQUIRED_TAGS | `Environment,Owner` |
-| MONTHLY_BUDGET_USD | Generated fixture uses 16000. Live mode has no budget until configured |
-| CPU_THRESHOLD / BUDGET_THRESHOLD / COST_INCREASE_PERCENT | 85 / 80 / 30 percent |
-| SECURE_COOKIES | `false` for local HTTP. Enable with TLS |
-| SMTP_HOST / SMTP_PORT / SMTP_FROM / ALERT_EMAIL | Live email relay and recipient. Optional SMTP_USER and SMTP_PASSWORD |
+| `CLOUDPULSE_MODE` | Defaults to `demo`. Set `live` only after configuring read-only access. |
+| `LIVE_PROVIDERS` | Empty by default. In live mode, use `AWS`, `Azure` or `AWS,Azure`. |
+| `AWS_REGIONS` | Defaults to `us-east-1`. Separate multiple regions with commas. |
+| `AWS_RESOURCE_COSTS` | Defaults to `false`. Enables optional EC2 billing detail when set to `true`. |
+| `AZURE_SUBSCRIPTION_ID` | Required for live Azure collection. |
+| `COLLECTION_MINUTES` | Defaults to 60 minutes, with a minimum of 5. Demo data changes once per UTC day. |
+| `REQUIRED_TAGS` | Defaults to `Environment,Owner`. |
+| `MONTHLY_BUDGET_USD` | Defaults to $16,000 in the synthetic demo. Live mode has no budget until configured. |
+| `CPU_THRESHOLD` | High CPU alert threshold, 85% by default. |
+| `BUDGET_THRESHOLD` | Budget alert threshold, 80% of the monthly limit by default. |
+| `COST_INCREASE_PERCENT` | Defaults to a 30% increase over the previous seven days’ average. |
+| `SECURE_COOKIES` | Defaults to `false` for local HTTP. Set to `true` when serving over HTTPS. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `ALERT_EMAIL` | Live email requires a STARTTLS relay and one recipient. The port defaults to 587. Set `SMTP_USER` and `SMTP_PASSWORD` if the relay requires authentication. |
 
-Use the [cloud integration guide](docs/cloud-integration.md) for scoped access, cost estimation, live deployment and optional infrastructure. No provider access is needed for tests. Query costs can accrue even for a read-only identity. Do not run Terraform or enable live mode without approval.
+See the [cloud integration guide](docs/cloud-integration.md) for permissions, [cost estimates](docs/cloud-integration.md#cost-estimation), live deployment and optional infrastructure. Even read-only API queries can incur charges. Obtain approval before connecting live accounts or provisioning resources.
 
-## Reports and coverage
+## Reports and Coverage
 
-Daily infrastructure and daily recommendation snapshots are generated on the first successful collection of the UTC day. The weekly report covers the prior seven complete days on Monday with an initial snapshot on first run. The monthly report covers the previous calendar month. Reports preserve data available when generated. Late billing revisions can make a new export differ. Inventory columns are current at generation. Absent provider observations stay null. The date filter controls billing and sampled metrics. A stakeholder should validate currency, visibility and billing basis before comparing providers.
+Open **Reports** to download snapshots across all configured providers. CloudPulse generates them during collection using UTC dates. Use **Export** to create a PDF or CSV for the current selection.
+
+| Scheduled report | When generated | Coverage |
+|---|---|---|
+| Daily infrastructure | Daily | Current inventory and the previous day’s charges |
+| Recommendations | Daily | Current findings with evidence from the last 30 complete days |
+| Weekly utilization | On first collection and each Monday | Mean and peak CPU over the last seven complete days |
+| Monthly cost | Once per month when billing data is available | Previous calendar month, with at least one day of billing data shared by all enabled providers |
+
+A snapshot preserves the data available at generation time. Late charges can change a later export. The date filter applies to costs and sampled metrics, while inventory reflects the latest collection. Missing observations remain unknown. Before comparing providers, check billing coverage and how each provider calculates USD charges.
 
 [↑ Back to contents](#table-of-contents)
 
-## Tests and delivery pipeline
+## Tests and Delivery Pipeline
+
+[GitHub Actions](.github/workflows/ci.yml) checks the backend, frontend, both Terraform configurations and the Docker Compose demo on every push and pull request. The workflow has read-only repository permissions. It uses mocked cloud responses and never deploys cloud resources.
+
+Run each group from the repository root. The backend and frontend commands assume you have installed the dependencies in [Native Development without Docker](#native-development-without-docker).
+
+**Backend · Python 3.12**
+
+Run these commands with the virtual environment active. In PowerShell, you can instead replace each `python` below with `..\.venv\Scripts\python.exe` after entering `backend`.
 
 ```sh
 cd backend
+python -m ruff check .
+python -m ruff format --check .
 python -m pytest -q
-ruff check .
-ruff format --check .
-cd ../frontend
-npm test
-npm run build
 cd ..
+```
+
+**Frontend · Node.js 24**
+
+Use `npm.cmd` in PowerShell.
+
+```sh
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+**Infrastructure · Terraform 1.6 or later**
+
+Initialization downloads the providers. These checks require no cloud credentials and create no infrastructure.
+
+```sh
 terraform fmt -check -recursive infra
-terraform -chdir=infra/aws init -backend=false
+terraform -chdir=infra/aws init -backend=false -input=false
 terraform -chdir=infra/aws validate
-terraform -chdir=infra/azure init -backend=false
+terraform -chdir=infra/azure init -backend=false -input=false
 terraform -chdir=infra/azure validate
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) runs backend checks, frontend tests and build, Terraform validation and a demo Compose smoke test. It has read-only repository permissions and contains no cloud deployment step. [Local verification and limitations](docs/verification.md) distinguish executed tests from checks that need live credentials.
+**Compose demo**
 
-## Troubleshooting and cleanup
+Start the [demo stack](#quick-start), then run `python scripts/smoke.py`. See the [verification record](docs/verification.md) for test results and limitations.
 
-- **No data** — Check `docker compose ps` and `docker compose logs --tail=60 api`. Inspect provider warnings and timestamps. A healthy API can still have missing metrics. Verify scope, tag permission, agent dimensions and USD billing.
-- **Database startup fails** — Check for an old volume with different initialization credentials. Restore the matching secret or rotate the database role using an authorized administrator. Never remove a volume to fix a credential mismatch.
-- **Grafana shows no series** — Check API health, the time window, the CloudPulse datasource and the two observability views. The Grafana reader has no base-table privileges.
-- **Stop and preserve data** — Run `docker compose down`. Restore with `docker compose up -d`. For a different project or overlay, pass the same `-p` and `-f` arguments used at startup. Stop native servers with Ctrl+C.
-- **Permanent disposal** — After backing up any needed information and checking the project name, `docker compose down --volumes --remove-orphans` deletes that project's database and Grafana volumes. Remove the CloudPulse image with `docker image rm cloudpulse-api` only when no longer needed. Delete only this project's `.env`, `.venv`, `frontend/node_modules`, `frontend/dist` and native SQLite database and sidecars after shutdown if retiring the local project. Retain source files and Terraform state until infrastructure cleanup is verified.
-- **Cloud cleanup** — Follow the [Terraform and identity cleanup steps](docs/cloud-integration.md#optional-infrastructure-and-cleanup). Verify no remaining charges. Docker teardown does not remove cloud resources.
+## Troubleshooting and Cleanup
 
-## Deployment boundary
+| Symptom | What to check |
+|---|---|
+| Missing data | Run `docker compose ps` and `docker compose logs --tail=60 api`. Check provider warnings, collection timestamps, permissions, metric dimensions and USD billing coverage. A healthy API can still have stale data. |
+| Database startup fails | Check whether an existing volume expects different credentials. Restore the matching secret or ask a database administrator to rotate it. Keep the volume intact. |
+| Grafana shows no series | Check API health, the selected time range, the PostgreSQL data source and the `observability.spend` and `observability.utilization` views. The Grafana reader can query only the views. |
 
-This repository provides a single-organization application and local deployment. Before handling production data, complete an approved live-provider validation, backups and restore exercises, schema migrations, centralized audit logging, enterprise authentication, TLS, secret delivery, rate limits, data retention and load testing. Separate scheduling before adding API replicas. No availability, benchmark or realized savings claims are made.
+**Stop and preserve data**
+
+Run `docker compose down` to stop the local stack and `docker compose up -d --wait` to restart it. Reuse any `-p` and `-f` arguments from startup. Stop native servers with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+
+> [!WARNING]
+> **Permanent deletion.** Back up any data you need and verify the Compose project name first. Running `docker compose down --volumes --remove-orphans` deletes that project’s PostgreSQL and Grafana volumes.
+
+**Retire a local installation**
+
+- If you no longer need the default API image, remove it with `docker image rm cloudpulse-api`.
+- After shutdown, remove only this project’s `.env`, `.venv`, `frontend/node_modules`, `frontend/dist` and `backend/cloudpulse.db` with its SQLite sidecar files, if present.
+- Docker teardown leaves cloud resources in place. If you deployed any, keep the source and Terraform state until you finish the [infrastructure and identity cleanup](docs/cloud-integration.md#optional-infrastructure-and-cleanup) and verify that charges have stopped.
+
+## Deployment Boundary
+
+Use one database per organization with one fixed AWS account, one Azure subscription or one of each. Run a single API worker because the scheduler and collection lock run inside the API process. Separate scheduling before adding replicas.
+
+Before handling production data, validate live access in an approved environment, test backup and restore procedures, and plan schema migrations. Add centralized audit logging, enterprise authentication, TLS, secret management, rate limits and data retention controls. Load-test the deployment for your workload. The demo provides no evidence of production performance or realized savings.
 
 ## Roadmap
 
