@@ -20,7 +20,7 @@ The following checks were run on Windows with Python 3.12, Node.js 24, Docker De
 
 ## Reproduction and limitations
 
-Run the commands in the [README](../README.md#tests-and-delivery-pipeline). Run the smoke script from the repository root with a running demo stack and the corresponding private configuration. The smoke test uses standard-library HTTP on loopback. The backend test run emitted a Starlette dependency deprecation warning for an AnyIO alias. An earlier frontend run timed out while the machine was under memory pressure. The final run used a 30-second per-test timeout. The normal Docker source build was interrupted during dependency setup to avoid repeating the frontend work on the constrained host. The deployed image contains the locally type-checked and compiled console. GitHub Actions is configured to exercise the default source build when pushed.
+Run the commands in the [README](../README.md#tests-and-delivery-pipeline). Run the smoke script from the repository root with a running demo stack and the corresponding private configuration. The smoke test uses standard-library HTTP on loopback. After the FastAPI and test client update, all 16 backend tests passed locally with warnings treated as errors (`python -m pytest -W error -q`). An earlier frontend run timed out while the machine was under memory pressure. The final run used a 30-second per-test timeout. The local deployment used the compiled console. GitHub Actions exercises the default Docker source build on every push.
 
 See [GitHub Actions](https://github.com/BhanuPartapSinghRana/CloudPulse/actions/workflows/ci.yml) for results by commit.
 
