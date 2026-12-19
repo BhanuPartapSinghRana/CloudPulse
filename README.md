@@ -16,8 +16,17 @@
 [![Grafana](docs/badges/grafana.svg)](ops/dashboards/cloudpulse.json)
 [![GitHub Actions](docs/badges/github-actions.svg)](.github/workflows/ci.yml)
 
-[Quick start](#quick-start) · [Dashboard](#dashboard) · [Key Features](#key-features) · [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack)<br>
-[Project Structure](#project-structure) · [Cloud setup and costs](docs/cloud-integration.md) · [API](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md)
+## Table of Contents
+
+| Topic | Jump to |
+|---|---|
+| **Product** | [CloudPulse](#-cloudpulse) · [Dashboard](#dashboard) · [Key Features](#key-features) |
+| **Screenshots** | [Overview](#dashboard-overview) · [Cost analytics](#cost-analytics) · [Resource inventory](#resource-inventory) · [Optimization](#optimization) |
+| **Getting started** | [Quick start](#quick-start) · [What to try](#what-to-try) · [Native development without Docker](#native-development-without-docker) |
+| **Design** | [Architecture](#architecture) · [Data flow](#data-flow) · [Technology stack](#technology-stack) · [Project Structure](#project-structure) |
+| **Administration** | [Roles and administration](#roles-and-administration) · [Configuration](#configuration) · [Reports and coverage](#reports-and-coverage) |
+| **Delivery** | [Tests and delivery pipeline](#tests-and-delivery-pipeline) · [Troubleshooting and cleanup](#troubleshooting-and-cleanup) · [Deployment boundary](#deployment-boundary) |
+| **Guides** | [Cloud setup and costs](docs/cloud-integration.md) · [API reference](docs/api.md) · [Demo and interview guide](docs/walkthrough.md) · [Test results](docs/verification.md) |
 
 ## Dashboard
 
@@ -25,7 +34,7 @@ This 23-second tour uses **synthetic demo data**. Compare daily AWS and Azure sp
 
 ![CloudPulse demo comparing AWS and Azure costs, highlighting EC2 and Virtual Machines spending, and reviewing CPU history and a savings estimate for an idle EC2 instance](docs/screenshots/cloudpulse-demo.gif)
 
-<details>
+<details id="dashboard-overview">
 <summary><strong>Overview</strong> · View a still image of the dashboard</summary>
 
 The overview shows 30 days of spending alongside resource health and optimization findings. All screenshots use synthetic data. Savings estimates represent a 30-day upper bound.
@@ -34,7 +43,7 @@ The overview shows 30 days of spending alongside resource health and optimizatio
 
 </details>
 
-<details>
+<details id="cost-analytics">
 <summary><strong>Cost analytics</strong> · Compare weekly spending and check the month-end forecast</summary>
 
 The 90-day view groups charges by week and breaks down totals by month. The budget panel tracks the current month across both providers.
@@ -43,7 +52,7 @@ The 90-day view groups charges by week and breaks down totals by month. The budg
 
 </details>
 
-<details>
+<details id="resource-inventory">
 <summary><strong>Resource inventory</strong> · Investigate high CPU usage across clouds</summary>
 
 Filter by `api-gateway` and sort by CPU usage to see which AWS and Azure instances need attention. Each row also shows the region, health, memory usage and cost for the selected period.
@@ -52,7 +61,7 @@ Filter by `api-gateway` and sort by CPU usage to see which AWS and Azure instanc
 
 </details>
 
-<details>
+<details id="optimization">
 <summary><strong>Optimization</strong> · Review high-priority recommendations</summary>
 
 Open a finding to inspect the evidence behind it. A dash in the savings column means CloudPulse has no estimate for that finding.
@@ -152,6 +161,8 @@ On Linux or macOS run the two npm commands using `npm`, then `BUILD_TARGET=local
 
 [Step-by-step walkthrough and interview talking points](docs/walkthrough.md)
 
+[↑ Back to contents](#table-of-contents)
+
 ## Architecture
 
 In live mode, CloudPulse reads from an AWS account, an Azure subscription or both. Cloud credentials stay in the backend. The arrows show how data moves between cloud services, the Docker Compose stack and its clients.
@@ -226,6 +237,8 @@ CloudPulse/
 | Change a dashboard view | Open the [navigation and page layout](frontend/src/main.tsx), [resource and cost views](frontend/src/pages.tsx) or [charts](frontend/src/charts.tsx). |
 | Reproduce a CI check | Find the command in the [workflow](.github/workflows/ci.yml) or inspect the [Compose smoke test](scripts/smoke.py). |
 
+[↑ Back to contents](#table-of-contents)
+
 ## Native development without Docker
 
 Use Python 3.12 and Node 24 for parity with the tested setup. The backend reads `.env` from the project when present. For a clean, synthetic run leave `CLOUDPULSE_MODE=demo` and `DATABASE_URL` unset. This path stores `backend/cloudpulse.db` and serves the production UI at [port 8000](http://127.0.0.1:8000) after a build.
@@ -284,6 +297,8 @@ Use the [cloud integration guide](docs/cloud-integration.md) for scoped access, 
 
 Daily infrastructure and daily recommendation snapshots are generated on the first successful collection of the UTC day. The weekly report covers the prior seven complete days on Monday with an initial snapshot on first run. The monthly report covers the previous calendar month. Reports preserve data available when generated. Late billing revisions can make a new export differ. Inventory columns are current at generation. Absent provider observations stay null. The date filter controls billing and sampled metrics. A stakeholder should validate currency, visibility and billing basis before comparing providers.
 
+[↑ Back to contents](#table-of-contents)
+
 ## Tests and delivery pipeline
 
 ```sh
@@ -316,3 +331,5 @@ terraform -chdir=infra/azure validate
 ## Deployment boundary
 
 This repository provides a single-organization application and local deployment. Before handling production data, complete an approved live-provider validation, backups and restore exercises, schema migrations, centralized audit logging, enterprise authentication, TLS, secret delivery, rate limits, data retention and load testing. Separate scheduling before adding API replicas. No availability, benchmark or realized savings claims are made.
+
+[↑ Back to contents](#table-of-contents)
